@@ -2,6 +2,7 @@
 // כל ההרשאות נאכפות כאן, בצד השרת: צופה יכול רק לקרוא; רק משתמש "עורך" מחובר יכול לכתוב.
 
 import { hebrewYearLabel } from './hebrew.js';
+import ASSETS from './assets.generated.js';
 
 const COOKIE = 'rain_s';
 const VIEWER_TTL = 365 * 24 * 3600; // צופים: כניסה פעם בשנה למכשיר
@@ -13,7 +14,7 @@ const PBKDF2_ITER = 100000;
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
+    if (!url.pathname.startsWith('/api/')) return serveAsset(request, url);
     try {
       const res = await route(request, env, url);
       return withSecurityHeaders(res);
@@ -24,6 +25,26 @@ export default {
     }
   },
 };
+
+// ---------------------------------------------------------------- static files (נארזים ע"י scripts/embed-assets.mjs)
+const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'";
+const decoded = new Map();
+function serveAsset(request, url) {
+  if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method not allowed', { status: 405 });
+  let p = url.pathname === '/' ? '/index.html' : url.pathname;
+  let a = ASSETS[p];
+  if (!a && !/\.[a-z0-9]+$/i.test(p)) { p = '/index.html'; a = ASSETS[p]; } // ניתוב של אפליקציית עמוד-יחיד
+  if (!a) return new Response('Not found', { status: 404 });
+  const headers = {
+    'Content-Type': a.type, ETag: a.etag,
+    'Cache-Control': p === '/index.html' || p === '/sw.js' ? 'no-cache' : 'public, max-age=3600',
+    'Content-Security-Policy': CSP, 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'same-origin',
+    'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+  };
+  if (request.headers.get('If-None-Match') === a.etag) return new Response(null, { status: 304, headers });
+  if (!decoded.has(p)) decoded.set(p, Uint8Array.from(atob(a.b64), (c) => c.charCodeAt(0)));
+  return new Response(request.method === 'HEAD' ? null : decoded.get(p), { headers });
+}
 
 class HttpError extends Error { constructor(status, message) { super(message); this.status = status; } }
 

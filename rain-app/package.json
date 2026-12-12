@@ -5,8 +5,8 @@
   "type": "module",
   "description": "גשם בקיבוץ מגן — אפליקציית מעקב גשם",
   "scripts": {
-    "dev": "wrangler dev",
-    "deploy": "wrangler deploy",
+    "dev": "node scripts/embed-assets.mjs && wrangler dev",
+    "deploy": "node scripts/embed-assets.mjs && wrangler deploy",
     "db:init:local": "wrangler d1 migrations apply rain-db --local",
     "db:init:remote": "wrangler d1 migrations apply rain-db --remote",
     "import": "node scripts/import-excel.mjs",

@@ -54,6 +54,7 @@
 צריך: מחשב עם [Node.js](https://nodejs.org) גרסה 20 ומעלה, וחשבון Cloudflare חינמי. אם כבר יש לכם Worker (כמו `garmin-proxy`), אפשר להשתמש באותו חשבון.
 
 ```bash
+# הערה: הקבצים שב-public/ נארזים אוטומטית לתוך ה-Worker (scripts/embed-assets.mjs) בכל npm run deploy / npm run dev.
 # 1. להוריד את הקוד ולהתקין
 git clone https://github.com/alonbz22/Run.git
 cd Run/rain-app
@@ -64,7 +65,7 @@ npx wrangler login
 
 # 3. ליצור את מסד הנתונים
 npx wrangler d1 create rain-db
-#    ← מעתיקים את ה-database_id שמודפס לתוך wrangler.toml (במקום REPLACE_WITH_YOUR_DATABASE_ID)
+#    ← (כבר בוצע: ה-database_id של המסד הקיים כבר כתוב ב-wrangler.toml. בהתקנה חדשה מחליפים אותו)
 
 # 4. ליצור את הטבלאות
 npm run db:init:remote

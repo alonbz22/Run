@@ -2,18 +2,13 @@ name = "magensrain"
 main = "src/worker.js"
 compatibility_date = "2025-09-01"
 
-# הקבצים הסטטיים (האפליקציה עצמה). בקשות ל-/api/* עוברות לשרת.
-[assets]
-directory = "./public"
-binding = "ASSETS"
-run_worker_first = ["/api/*"]
-not_found_handling = "single-page-application"
+# קבצי האתר (public/) נארזים לתוך השרת ע"י scripts/embed-assets.mjs, שרץ אוטומטית ב-npm run deploy / npm run dev.
 
 # מסד הנתונים. אחרי "wrangler d1 create rain-db" מעתיקים לכאן את ה-database_id שמתקבל.
 [[d1_databases]]
 binding = "DB"
 database_name = "rain-db"
-database_id = "REPLACE_WITH_YOUR_DATABASE_ID"
+database_id = "685900e5-18bc-4126-9552-240eb327937b"
 migrations_dir = "migrations"
 
 # סודות (לא בקובץ הזה!) מוגדרים עם:
