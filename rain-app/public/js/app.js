@@ -362,7 +362,7 @@ function renderFacts() {
   const sig = F.significant;
   const distMonths = [9, 10, 11, 12, 1, 2];
   const pctOf = (k) => (sig.n ? (100 * (sig.dist[k] || 0)) / sig.n : 0);
-  const laterPct = sig.n ? 100 - distMonths.reduce((a, m) => a + pctOf(m), 0) : 0;
+  const laterPct = sig.n ? Math.max(0, 100 - distMonths.reduce((a, m) => a + pctOf(m), 0)) : 0;
   const hitMonth = sig.month ?? null;
   const cols = distMonths.map((m) => ({ k: m, name: MONTH_SHORT[m], p: pctOf(m) })).concat([{ k: 'later', name: 'מאוחר', p: laterPct }]);
   const maxP = Math.max(...cols.map((x) => x.p), 1);

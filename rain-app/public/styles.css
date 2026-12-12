@@ -250,19 +250,19 @@ dialog::backdrop { background: rgba(0,0,0,.45); }
 .tl-row { display: grid; grid-template-columns: 4.2em 1fr; align-items: center; gap: 8px; min-height: 18px; }
 .tl-y { font-size: .75rem; color: var(--ink-2); }
 .tl-row.me .tl-y { font-weight: 800; color: var(--s-current); }
-.tl-track { position: relative; height: 16px; border-bottom: 1px dashed var(--line); direction: ltr; }
+.tl-track { position: relative; height: 16px; border-bottom: 1px dashed var(--line); }
 .tl-row.me .tl-track { background: var(--accent-soft); border-radius: 4px; }
-.tl-ticks { position: relative; height: 16px; direction: ltr; }
-.tl-ticks span { position: absolute; font-size: .66rem; color: var(--muted); transform: translateX(-2px); }
+.tl-ticks { position: relative; height: 16px; }
+.tl-ticks span { position: absolute; font-size: .66rem; color: var(--muted); }
 .timeline i, .legend-row i.tl-first, .legend-row i.tl-sig { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
-.tl-track i { position: absolute; top: 3px; margin-left: -5px; }
+.tl-track i { position: absolute; top: 3px; margin-inline-start: -5px; }
 .tl-first { border: 2px solid var(--s-avg); background: var(--surface); box-sizing: border-box; }
 .tl-sig { background: var(--s-current); box-shadow: 0 0 0 2px var(--surface); }
 .tl-row:not(.me) .tl-sig { background: var(--ink-2); }
 
 /* ---------- intensity buckets ---------- */
 .buckets { display: flex; flex-direction: column; gap: 3px; }
-.bk { display: grid; grid-template-columns: 4.6em 1fr 2.4em; gap: 2px 8px; align-items: center; padding: 3px 0; border-bottom: 1px solid var(--line); }
+.bk { display: grid; grid-template-columns: 5.4em 1fr 2.4em; gap: 2px 8px; align-items: center; padding: 3px 0; border-bottom: 1px solid var(--line); }
 .bk:last-child { border-bottom: 0; }
 .bl { grid-row: span 2; font-size: .8rem; color: var(--ink-2); white-space: nowrap; }
 .bt { height: 9px; background: var(--grid); border-radius: 3px; position: relative; overflow: hidden; }

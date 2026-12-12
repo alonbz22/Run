@@ -221,11 +221,11 @@ export function trend(M) {
 // =====================================================================
 export const BUCKETS = [
   { min: 0, max: 1, label: 'עד 1' },
-  { min: 1, max: 5, label: '1–5' },
-  { min: 5, max: 10, label: '5–10' },
-  { min: 10, max: 20, label: '10–20' },
-  { min: 20, max: 40, label: '20–40' },
-  { min: 40, max: Infinity, label: '40+' },
+  { min: 1, max: 5, label: '1 עד 5' },
+  { min: 5, max: 10, label: '5 עד 10' },
+  { min: 10, max: 20, label: '10 עד 20' },
+  { min: 20, max: 40, label: '20 עד 40' },
+  { min: 40, max: Infinity, label: 'מעל 40' },
 ];
 const bucketOf = (mm) => { const i = BUCKETS.findIndex((b) => mm < b.max); return i < 0 ? BUCKETS.length - 1 : i; };
 
