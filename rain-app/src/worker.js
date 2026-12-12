@@ -37,7 +37,8 @@ function serveAsset(request, url) {
   if (!a) return new Response('Not found', { status: 404 });
   const headers = {
     'Content-Type': a.type, ETag: a.etag,
-    'Cache-Control': p === '/index.html' || p === '/sw.js' ? 'no-cache' : 'public, max-age=3600',
+    // קוד ועיצוב: תמיד בודקים מול השרת (ETag חוסך הורדה חוזרת), כדי שעדכונים יופיעו מיד
+    'Cache-Control': /\.(html|js|css|webmanifest)$/.test(p) && !p.startsWith('/vendor/') ? 'no-cache' : 'public, max-age=86400',
     'Content-Security-Policy': CSP, 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'same-origin',
     'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
   };
