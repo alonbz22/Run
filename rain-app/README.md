@@ -71,7 +71,7 @@ npm run db:seed:remote
 
 # 6. להעלות את האפליקציה
 npm run deploy
-#    ← מודפסת כתובת, למשל https://rain-magen.<השם-שלכם>.workers.dev
+#    ← מודפסת כתובת, למשל https://magensrain.<השם-שלכם>.workers.dev
 
 # 7. סודות: מפתח לחתימת התחברויות (אקראי), וקוד הכניסה לחברי הקיבוץ
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))" | npx wrangler secret put SESSION_SECRET
@@ -90,7 +90,22 @@ npm run user:create -- --remote
    - **אייפון**: בספארי ← כפתור השיתוף ← "הוסף למסך הבית".
    - **אנדרואיד**: בכרום ← תפריט ⋮ ← "הוספה למסך הבית" / "התקנת אפליקציה".
 
-רוצים כתובת יפה יותר (למשל `rain.magen.org.il`)? ב-Cloudflare: Workers ← rain-magen ← Settings ← Domains & Routes.
+### כתובת לאתר
+בכתובת אין גרש (סימן ') ואין אותיות עבריות. לכן כותבים `magensrain` או `magen-rain`.
+
+**אפשרות א': חינם, בלי לקנות כלום.** הכתובת היא `magensrain.<שם-החשבון>.workers.dev`.
+- שם ה-Worker כבר מוגדר ל-`magensrain` בקובץ `wrangler.toml`, ולכן `npm run deploy` יוצר את הכתובת הזו מעצמו.
+- את החלק האמצעי (שם החשבון) אפשר לשנות ב-Cloudflare: Workers & Pages ← בצד: Account details ← Subdomain ← Change. למשל ל-`magen`, ואז הכתובת תהיה `magensrain.magen.workers.dev`.
+- ⚠️ החלפת שם החשבון משנה את הכתובת של **כל** ה-Workers בחשבון, כולל `garmin-proxy` שיומן הריצות משתמש בו. אם מחליפים, צריך לעדכן גם את הכתובת ב-`index.html` של יומן הריצות.
+
+**אפשרות ב': דומיין משלכם**, למשל `magensrain.com`.
+1. ב-Cloudflare: Domain Registration ← Register Domains ← מחפשים `magensrain` וקונים.
+   - ‎`.com` עולה כ-10$ לשנה, ובלי תוספת על המחיר של רשם הדומיינים.
+   - דומיין `.co.il` קונים אצל רשם ישראלי (למשל דומי־גט, לייבסייט). אחר כך מוסיפים אותו ל-Cloudflare דרך Add a domain, ומחליפים את שרתי ה-DNS אצל הרשם לאלה ש-Cloudflare נותן.
+2. Workers & Pages ← `magensrain` ← Settings ← Domains & Routes ← Add ← Custom domain.
+3. מקלידים את הכתובת, למשל `magensrain.com` או `rain.magensrain.com`, ושומרים. אישור האבטחה (https) נוצר אוטומטית תוך כמה דקות.
+
+**אפשרות ג': תת-כתובת של אתר הקיבוץ**, למשל `rain.magen.org.il`. זה עובד בפשטות רק אם הדומיין של הקיבוץ כבר מנוהל ב-Cloudflare. אז מוסיפים אותו כמו בשלב 2. אחרת, מי שמנהל את אתר הקיבוץ צריך להעביר את ניהול ה-DNS ל-Cloudflare.
 
 ---
 

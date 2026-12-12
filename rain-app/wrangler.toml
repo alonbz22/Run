@@ -1,4 +1,4 @@
-name = "rain-magen"
+name = "magensrain"
 main = "src/worker.js"
 compatibility_date = "2025-09-01"
 
