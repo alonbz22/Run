@@ -9,7 +9,7 @@ function api() {
   const s = (y, mm, max) => ({ y, label: hebrewYearLabel(y), mm: { ...zero(), ...mm }, days: Object.fromEntries(Object.entries({ ...zero(), ...mm }).map(([k, v]) => [k, v > 0 ? 2 : 0])), maxMm: max?.[0] ?? null, maxDate: max?.[1] ?? null });
   return {
     today: '2026-12-12', currentSeason: 2026, firstDailySeason: 2026, labels: { 2026: 'תשפ"ז' },
-    seasons: [s(2024, { 11: 10, 12: 50, 1: 40 }, [30, '2024-12-20']), s(2025, { 11: 57.3, 12: 135.6, 1: 62.9 }, [43.6, '2025-12-27'])],
+    seasons: [s(2023, { 11: 5, 12: 20 }, [99, '2023-12-20']), s(2024, { 11: 10, 12: 50, 1: 40, 2: 1, 3: 1 }, [30, '2024-12-20']), s(2025, { 11: 57.3, 12: 135.6, 1: 62.9, 2: 1, 3: 1 }, [43.6, '2025-12-27'])],
     daily: [['2026-11-06', 0.2], ['2026-11-07', 17], ['2026-12-02', 27], ['2026-12-09', 21.3, 'סערה']],
     normals: { dekadCum: [], month: {} },
   };
@@ -42,7 +42,7 @@ test('daily data drives current-season totals', () => {
   assert.equal(S.rainDays, 4);
   assert.equal(S.last.date, '2026-12-09');
   assert.equal(S.daysSinceLast, 3);
-  assert.equal(Math.round(M.avgTotal * 10) / 10, (100 + 255.8) / 2);
+  assert.equal(Math.round(M.avgTotal * 10) / 10, (102 + 257.8) / 2);
 });
 
 test('monthly cumulative interpolates and hits month-end totals', () => {
@@ -104,4 +104,21 @@ test('dailyStats uses past daily seasons', () => {
   assert.equal(D.onThisDay.rainy.length, 1);
   assert.equal(D.onThisDay.rainy[0].mm, 8);
   assert.deepEqual(D.bucketsCur, [1, 0, 0, 1, 2, 0]);
+});
+
+test('seasons with missing winter months are excluded from averages and records', () => {
+  const M = buildModel(api());
+  assert.equal(M.byYear.get(2023).incomplete, true);
+  assert.equal(M.complete.length, 2);
+  assert.equal(facts(M).recordDay.mm, 43.6); // 99 של העונה החסרה לא נחשב
+});
+
+test('percentile to date and accumulated readings', () => {
+  const a = api();
+  a.daily.push(['2026-12-11', 60, 'שבת', 3]);
+  const M = buildModel(a);
+  assert.equal(M.current.maxMm, 27); // מדידה מצטברת לא נחשבת "היום הגשום"
+  const S = summary(M);
+  assert.equal(S.nSeasons, 2);
+  assert.ok(S.percentile >= 50);
 });

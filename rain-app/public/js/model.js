@@ -25,6 +25,13 @@ export function addDays(iso, n) {
 export function daysBetween(a, b) { return Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 864e5); }
 const r1 = (x) => Math.round(x * 10) / 10;
 const mean = (arr) => (arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : 0);
+/** אחוזון (אינטרפולציה לינארית), p בין 0 ל-1 */
+export function quantile(arr, p) {
+  const a = arr.filter((v) => v != null).sort((x, y) => x - y);
+  if (!a.length) return null;
+  const k = (a.length - 1) * p, lo = Math.floor(k), hi = Math.ceil(k);
+  return a[lo] + (a[hi] - a[lo]) * (k - lo);
+}
 
 /** בונה את המודל המלא מתשובת /api/data */
 export function buildModel(api) {
@@ -38,10 +45,10 @@ export function buildModel(api) {
   }
   // נתונים יומיים: הם הקובעים לעונה שלהם (הסיכומים החודשיים מחושבים מהם)
   const dailyBySeason = new Map();
-  for (const [date, mm, note] of api.daily) {
+  for (const [date, mm, note, accum] of api.daily) {
     const y = seasonOf(date);
     if (!dailyBySeason.has(y)) dailyBySeason.set(y, []);
-    dailyBySeason.get(y).push({ date, mm, note: note || null });
+    dailyBySeason.get(y).push({ date, mm, note: note || null, accum: accum > 1 ? accum : 1 });
   }
   for (let y = api.firstDailySeason; y <= cur; y++) if (!dailyBySeason.has(y)) dailyBySeason.set(y, []);
   for (const [y, list] of dailyBySeason) {
@@ -51,7 +58,7 @@ export function buildModel(api) {
     for (const d of list) {
       const m = Number(d.date.slice(5, 7));
       mm[m] = r1(mm[m] + d.mm); days[m] += 1;
-      if (!max || d.mm > max.mm) max = d;
+      if (d.accum === 1 && (!max || d.mm > max.mm)) max = d; // מדידה מצטברת של כמה ימים לא נחשבת "יום"
     }
     byYear.set(y, { y, label: api.labels?.[y] || byYear.get(y)?.label || String(y), mm, days, maxMm: max?.mm ?? null, maxDate: max?.date ?? null, daily: list });
   }
@@ -60,7 +67,9 @@ export function buildModel(api) {
     s.total = r1(SEASON_MONTHS.reduce((a, m) => a + s.mm[m], 0));
     s.rainDays = SEASON_MONTHS.reduce((a, m) => a + s.days[m], 0);
     s.isCurrent = s.y === cur;
-    s.complete = s.y < cur;
+    // עונה עם שני חודשי חורף (דצמבר–מרץ) ריקים בקובץ ההיסטורי = כנראה חסרים נתונים, ולא "אפס גשם"
+    s.incomplete = !s.daily && [12, 1, 2, 3].filter((m) => !s.mm[m] && !s.days[m]).length >= 2;
+    s.complete = s.y < cur && !s.incomplete;
     s.years = `${s.y}-${String((s.y + 1) % 100).padStart(2, '0')}`;
     s.cum = cumSeries(s, s.isCurrent ? idxOfDate(today) : SEASON_DAYS - 1);
   }
@@ -73,8 +82,13 @@ export function buildModel(api) {
   for (const m of SEASON_MONTHS) { avgMonth[m] = mean(complete.map((s) => s.mm[m])); avgDays[m] = mean(complete.map((s) => s.days[m])); }
   const avgCum = new Array(SEASON_DAYS).fill(0).map((_, i) => mean(complete.map((s) => s.cum[i])));
   const avgRainDays = mean(complete.map((s) => s.rainDays));
+  // טווח "רגיל": חצי מהעונות נמצאות בין האחוזון ה-25 ל-75; חציון = העונה "הטיפוסית"
+  const p25Cum = new Array(SEASON_DAYS).fill(0).map((_, i) => quantile(complete.map((s) => s.cum[i]), 0.25));
+  const p75Cum = new Array(SEASON_DAYS).fill(0).map((_, i) => quantile(complete.map((s) => s.cum[i]), 0.75));
+  const medianTotal = quantile(complete.map((s) => s.total), 0.5);
+  const lastReading = [api.lastReading, current?.daily?.at(-1)?.date].filter(Boolean).sort().at(-1) || null;
 
-  return { api, today, cur, todayIdx: idxOfDate(today), seasons, byYear, complete, current, avgTotal, avgMonth, avgDays, avgCum, avgRainDays, normals: api.normals };
+  return { api, today, lastReading, cur, todayIdx: idxOfDate(today), seasons, byYear, complete, current, avgTotal, medianTotal, avgMonth, avgDays, avgCum, p25Cum, p75Cum, avgRainDays, normals: api.normals };
 }
 
 /** מצטבר יומי לעונה (מערך של 365 ערכים). חודשי ← אינטרפולציה לינארית בין סופי חודשים. */
@@ -124,8 +138,24 @@ export function summary(M) {
   const { m: tm, d: td } = idxToMonthDay(t);
   let avgDaysToDate = 0;
   for (const m of SEASON_MONTHS) { if (m === tm) { avgDaysToDate += (M.avgDays[m] * td) / (monthEndIdx(m) - MSTART[m] + 1); break; } avgDaysToDate += M.avgDays[m]; }
+  // אחוזון: כמה מהעונות הקודמות היו יבשות יותר עד אותו תאריך (החציון עמיד יותר לשנים חריגות)
+  const toDate = M.complete.map((s) => s.cum[t]).filter((v) => v != null);
+  const drierThan = toDate.filter((v) => v < total - 1e-9).length;
+  const percentile = toDate.length ? Math.round((100 * drierThan) / toDate.length) : null;
+  const medianToDate = quantile(toDate, 0.5);
+  // תחזית "אנלוגית": מבין העונות שהיו גשומות לפחות כמו העונה עד התאריך הזה — כמה הסתיימו מעל הממוצע
+  const similar = M.complete.filter((s) => s.cum[t] >= total - 1e-9);
+  const similarAbove = similar.filter((s) => s.total >= M.avgTotal).length;
+  const restAvg = mean(M.complete.map((s) => s.total - (s.cum[t] ?? 0)));
   return {
     total,
+    percentile,
+    drierThan,
+    nSeasons: toDate.length,
+    medianToDate,
+    similar: similar.length,
+    similarAbove,
+    restAvg,
     avgTotal: M.avgTotal,
     pctOfSeason: M.avgTotal ? (100 * total) / M.avgTotal : 0,
     avgToDate,
@@ -145,7 +175,7 @@ export function facts(M) {
   const out = {};
 
   // היום הגשום ביותר בהיסטוריה (לכל עונה נשמר היום הגשום שלה)
-  const withMax = M.seasons.filter((s) => s.maxMm != null);
+  const withMax = M.seasons.filter((s) => s.maxMm != null && !s.incomplete);
   const rec = withMax.reduce((a, b) => (b.maxMm > a.maxMm ? b : a), withMax[0]);
   out.recordDay = rec ? { mm: rec.maxMm, date: rec.maxDate, label: rec.label, y: rec.y } : null;
   out.seasonMaxDay = c.maxMm != null ? { mm: c.maxMm, date: c.maxDate } : null;
@@ -189,8 +219,15 @@ export function facts(M) {
   out.driest = byTotal.slice(-5).reverse();
   out.mostDays = [...M.complete].sort((a, b) => b.rainDays - a.rainDays)[0];
   let wm = null;
-  for (const s of M.seasons) for (const m of SEASON_MONTHS) if (!wm || s.mm[m] > wm.mm) wm = { mm: s.mm[m], m, s };
+  for (const s of M.seasons.filter((x) => !x.incomplete)) for (const m of SEASON_MONTHS) if (!wm || s.mm[m] > wm.mm) wm = { mm: s.mm[m], m, s };
   out.wettestMonth = wm;
+
+  // רצף עונות מתחת לממוצע / מעליו (העונות האחרונות שהסתיימו)
+  let run = 0; const lastC = M.complete.at(-1);
+  const below = lastC && lastC.total < M.avgTotal;
+  for (let i = M.complete.length - 1; i >= 0; i--) { if ((M.complete[i].total < M.avgTotal) === below) run++; else break; }
+  out.run = { len: run, below };
+  out.incomplete = M.seasons.filter((s) => s.incomplete);
   return out;
 }
 
@@ -207,10 +244,19 @@ export function drySpell(daily, today) {
   return { ...best, current: ongoing };
 }
 
-/** מגמה ארוכת טווח: ממוצע נע של 10 שנים וממוצעים לפי עשור */
+/** סיווג עונה שלמה לפי חמישונים של כל העונות: שחונה מאוד … גשומה מאוד */
+export function seasonCategory(M, total) {
+  const v = M.complete.map((s) => s.total);
+  const q = [0.2, 0.4, 0.6, 0.8].map((p) => quantile(v, p));
+  const names = ['שחונה מאוד', 'שחונה', 'רגילה', 'גשומה', 'גשומה מאוד'];
+  const i = q.filter((x) => total > x).length;
+  return { i, name: names[i] };
+}
+
+/** מגמה ארוכת טווח: ממוצע נע של 10 שנים (רק כשיש 10 עונות מלאות) וממוצעים לפי עשור */
 export function trend(M) {
   const list = M.complete;
-  const ma = list.map((s, i) => (i >= 4 ? mean(list.slice(Math.max(0, i - 9), i + 1).map((x) => x.total)) : null));
+  const ma = list.map((s, i) => (i >= 9 ? mean(list.slice(i - 9, i + 1).map((x) => x.total)) : null));
   const decades = new Map();
   for (const s of list) { const d = Math.floor(s.y / 10) * 10; if (!decades.has(d)) decades.set(d, []); decades.get(d).push(s.total); }
   return { ma, decades: [...decades.entries()].map(([d, v]) => ({ decade: d, avg: mean(v), n: v.length })) };
@@ -265,7 +311,8 @@ export function dailyStats(M) {
 
   // הימים הגשומים ביותר ברשומה היומית
   const all = past.concat(c.daily ? [c] : []).flatMap((s) => s.daily.map((d) => ({ ...d, s })));
-  out.topDays = [...all].sort((a, b) => b.mm - a.mm).slice(0, 5);
+  out.topDays = all.filter((d) => d.accum === 1).sort((a, b) => b.mm - a.mm).slice(0, 5);
+  out.recordDaily = out.topDays[0] || null;
 
   // תחילת העונה: הגשם הראשון וחציית 20 מ"מ
   const rows = past.map((s) => ({ s, first: s.daily[0]?.date || null, sig: crossDate(s.daily, SIGNIFICANT_MM), last: s.daily[s.daily.length - 1]?.date || null, gap: longestGap(s.daily, s.y) }));
@@ -283,12 +330,14 @@ export function dailyStats(M) {
   out.curGap = c.daily?.length ? longestGap(c.daily, c.y) : null;
 
   // התפלגות עוצמות: כמה ימי גשם בכל טווח, העונה מול ממוצע עונה
-  const count = (daily) => { const a = BUCKETS.map(() => 0); for (const d of daily) a[bucketOf(d.mm)]++; return a; };
-  const perSeason = past.map((s) => count(s.daily));
+  const count = (daily) => { const a = BUCKETS.map(() => 0); for (const d of daily) if (d.accum === 1) a[bucketOf(d.mm)]++; return a; };
+  // ההשוואה היא עד אותו יום בעונה, כדי שעונה שעוד לא הסתיימה לא תיראה "קטנה"
+  const toDate = (daily) => daily.filter((d) => idxOfDate(d.date) <= M.todayIdx);
+  const perSeason = past.map((s) => count(toDate(s.daily)));
   out.bucketsAvg = BUCKETS.map((_, i) => mean(perSeason.map((x) => x[i])));
   out.bucketsCur = count(c.daily || []);
   const heavyShare = (daily) => { const t = daily.reduce((a, b) => a + b.mm, 0); return t ? (100 * daily.filter((d) => d.mm >= 20).reduce((a, b) => a + b.mm, 0)) / t : 0; };
-  out.heavyShareAvg = mean(past.map((s) => heavyShare(s.daily)));
+  out.heavyShareAvg = mean(past.map((s) => heavyShare(toDate(s.daily))));
   out.heavyShareCur = heavyShare(c.daily || []);
 
   // היום בהיסטוריה: מה ירד בתאריך הזה בשנים הקודמות

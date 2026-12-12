@@ -79,6 +79,18 @@ async function route(request, env, url) {
     const user = await requireEditor(env, session);
     return m === 'PUT' ? putDaily(request, env, user, dayMatch[1]) : deleteDaily(env, user, dayMatch[1]);
   }
+  // "נבדק — לא ירד גשם": מעדכן את תאריך הבדיקה האחרונה בלי להוסיף מדידה
+  const chkMatch = p.match(/^\/api\/checked\/(\d{4}-\d{2}-\d{2})$/);
+  if (chkMatch && m === 'POST') {
+    const user = await requireEditor(env, session);
+    const date = chkMatch[1];
+    validateDate(date, israelToday());
+    await env.DB.batch([
+      markReading(env, date),
+      env.DB.prepare('INSERT INTO audit_log (username, action, date, old_mm, new_mm) VALUES (?, ?, ?, NULL, 0)').bind(user, 'check', date),
+    ]);
+    return json({ ok: true, date });
+  }
   if (p === '/api/audit' && m === 'GET') {
     await requireEditor(env, session);
     const { results } = await env.DB.prepare('SELECT at, username, action, date, old_mm, new_mm FROM audit_log ORDER BY id DESC LIMIT 100').all();
@@ -92,7 +104,7 @@ async function loadData(env, session) {
   const [seasonsR, monthlyR, dailyR, normalsR, settingsR] = await env.DB.batch([
     env.DB.prepare('SELECT start_year, label, max_day_mm, max_day_date FROM seasons ORDER BY start_year'),
     env.DB.prepare('SELECT start_year, month, mm, rain_days FROM monthly_rain'),
-    env.DB.prepare('SELECT date, mm, note FROM daily_rain ORDER BY date'),
+    env.DB.prepare('SELECT date, mm, note, accum_days FROM daily_rain ORDER BY date'),
     env.DB.prepare('SELECT kind, idx, mm FROM normals'),
     env.DB.prepare('SELECT key, value FROM settings'),
   ]);
@@ -114,7 +126,9 @@ async function loadData(env, session) {
     firstDailySeason: firstDaily,
     labels,
     seasons: [...byYear.values()],
-    daily: dailyR.results.map((d) => (d.note ? [d.date, d.mm, d.note] : [d.date, d.mm])),
+    // [תאריך, מ"מ, הערה?, ימים מצטברים?]
+    daily: dailyR.results.map((d) => (d.accum_days > 1 ? [d.date, d.mm, d.note || '', d.accum_days] : d.note ? [d.date, d.mm, d.note] : [d.date, d.mm])),
+    lastReading: [settings.last_reading, dailyR.results.at(-1)?.date].filter(Boolean).sort().at(-1) || null,
     normals: {
       dekadCum: normalsR.results.filter((n) => n.kind === 'dekad_cum').sort((a, b) => a.idx - b.idx).map((n) => n.mm),
       month: Object.fromEntries(normalsR.results.filter((n) => n.kind === 'month').map((n) => [n.idx, n.mm])),
@@ -128,17 +142,26 @@ async function putDaily(request, env, user, date) {
   const today = israelToday();
   validateDate(date, today, env);
   let mm = typeof body.mm === 'string' ? Number(body.mm.replace(',', '.')) : body.mm;
-  if (typeof mm !== 'number' || !Number.isFinite(mm) || mm < 0 || mm >= 1000) throw new HttpError(400, 'כמות לא תקינה (0–999.9 מ"מ)');
+  if (typeof mm !== 'number' || !Number.isFinite(mm) || mm < 0 || mm > 300) throw new HttpError(400, 'כמות לא תקינה (0–300 מ"מ)');
+  const accum = body.accum_days == null ? 1 : Number(body.accum_days);
+  if (!Number.isInteger(accum) || accum < 1 || accum > 14) throw new HttpError(400, 'מספר ימים מצטברים לא תקין (1–14)');
   mm = Math.round(mm * 10) / 10;
   const note = body.note == null ? null : String(body.note).slice(0, 200).trim() || null;
   const old = await env.DB.prepare('SELECT mm FROM daily_rain WHERE date = ?').bind(date).first();
   if (mm === 0) return deleteDaily(env, user, date); // 0 מ"מ = אין יום גשם
   await env.DB.batch([
-    env.DB.prepare(`INSERT INTO daily_rain (date, mm, note, updated_at, updated_by) VALUES (?1, ?2, ?3, datetime('now'), ?4)
-                    ON CONFLICT(date) DO UPDATE SET mm = excluded.mm, note = excluded.note, updated_at = excluded.updated_at, updated_by = excluded.updated_by`).bind(date, mm, note, user),
+    env.DB.prepare(`INSERT INTO daily_rain (date, mm, note, accum_days, updated_at, updated_by) VALUES (?1, ?2, ?3, ?5, datetime('now'), ?4)
+                    ON CONFLICT(date) DO UPDATE SET mm = excluded.mm, note = excluded.note, accum_days = excluded.accum_days, updated_at = excluded.updated_at, updated_by = excluded.updated_by`).bind(date, mm, note, user, accum),
+    markReading(env, date),
     env.DB.prepare('INSERT INTO audit_log (username, action, date, old_mm, new_mm) VALUES (?, ?, ?, ?, ?)').bind(user, old ? 'update' : 'insert', date, old ? old.mm : null, mm),
   ]);
-  return json({ ok: true, date, mm, note });
+  return json({ ok: true, date, mm, note, accum_days: accum });
+}
+
+/** שומר את תאריך הבדיקה האחרונה של המד (רק אם הוא מאוחר מהקיים) */
+function markReading(env, date) {
+  return env.DB.prepare(`INSERT INTO settings (key, value) VALUES ('last_reading', ?1)
+    ON CONFLICT(key) DO UPDATE SET value = CASE WHEN excluded.value > settings.value THEN excluded.value ELSE settings.value END`).bind(date);
 }
 
 async function deleteDaily(env, user, date) {
