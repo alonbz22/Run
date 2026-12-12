@@ -1,0 +1,25 @@
+{
+  "name": "magensrain",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "גשם בקיבוץ מגן — אפליקציית מעקב גשם",
+  "scripts": {
+    "dev": "node scripts/embed-assets.mjs && wrangler dev",
+    "deploy": "node scripts/embed-assets.mjs && wrangler deploy",
+    "db:init:local": "wrangler d1 migrations apply rain-db --local",
+    "db:init:remote": "wrangler d1 migrations apply rain-db --remote",
+    "import": "node scripts/import-excel.mjs",
+    "db:seed:local": "wrangler d1 execute rain-db --local --file=data/seed.sql",
+    "db:seed:remote": "wrangler d1 execute rain-db --remote --file=data/seed.sql",
+    "user:create": "node scripts/create-user.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "chart.js": "^4.6.3"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0",
+    "xlsx": "0.18.5"
+  }
+}

@@ -1,4 +1,4 @@
-<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src https://garmin-proxy.bzalon22.workers.dev"></head><body><title>יומן הריצות</title>
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src https://garmin-proxy.kibbutz-magen.workers.dev"></head><body><title>יומן הריצות</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* Layout: a single scanning column — source bar, sticky filter row, KPI strip, then a two-column grid of panels that stacks on phones. */
@@ -686,7 +686,7 @@ addEventListener('scroll', () => { if (POP.el) placePop(); }, { passive: true })
 
 /* ------------------------------------------------------------ Garmin Connect (Personal API via the site's proxy) */
 // Address of the Cloudflare Worker in worker/worker.js. Empty = the Garmin button stays hidden.
-const GARMIN_PROXY = 'https://garmin-proxy.bzalon22.workers.dev';
+const GARMIN_PROXY = 'https://garmin-proxy.kibbutz-magen.workers.dev';
 const GKEY = 'run-dash-garmin-key';
 const gStatus = (msg, bad) => { $('garminStatus').textContent = msg; $('garminStatus').style.color = bad ? 'var(--bad)' : 'var(--ink-2)'; };
 function openGarmin() {

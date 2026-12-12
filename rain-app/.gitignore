@@ -1,0 +1,8 @@
+node_modules/
+.wrangler/
+.dev.vars
+data/
+*.xls
+*.xlsx
+src/assets.generated.js
+live-preview.png
