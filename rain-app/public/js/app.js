@@ -1,5 +1,5 @@
 // גשם בקיבוץ מגן — ממשק המשתמש
-import { buildModel, summary, facts, trend, normalSeries, SEASON_MONTHS, RAIN_MONTHS, MONTH_NAMES, MONTH_SHORT, MSTART, monthEndIdx, idxToMonthDay, SIGNIFICANT_MM, seasonOf } from './model.js';
+import { buildModel, summary, facts, trend, normalSeries, dailyStats, BUCKETS, idxOfDate, SEASON_MONTHS, RAIN_MONTHS, MONTH_NAMES, MONTH_SHORT, MSTART, monthEndIdx, idxToMonthDay, SIGNIFICANT_MM, seasonOf } from './model.js';
 
 const $ = (id) => document.getElementById(id);
 const state = { M: null, me: { role: null }, charts: {}, tab: 'home', compareYear: null, showLast: true, showNormal: false, rendered: new Set() };
@@ -93,7 +93,7 @@ function renderTab(tab) {
   if (state.rendered.has(tab)) return;
   state.rendered.add(tab);
   if (tab === 'home') renderCum();
-  if (tab === 'charts') { renderMonthChart(); renderTrend(); }
+  if (tab === 'charts') { renderMonthChart(); renderCalendar(); renderTrend(); }
   if (tab === 'facts') renderFacts();
   if (tab === 'table') renderTable();
   if (tab === 'edit') renderEditor();
@@ -240,7 +240,8 @@ function renderCum() {
     d.data = s ? cut(s.cum) : []; d.label = s ? `${s.label} (${s.years})` : 'השוואה'; d.hidden = !s;
     state.charts.cum.update();
   });
-  $('cumNote').textContent = 'הקווים של שנים קודמות מבוססים על סיכומים חודשיים (בין סופי החודשים הקו משוער). מהעונה הנוכחית והלאה הנתונים יומיים.';
+  const fd = M.seasons.find((s) => s.daily);
+  $('cumNote').textContent = `מעונת ${fd ? fd.years : ''} והלאה הקווים מבוססים על מדידות יומיות. בעונות מוקדמות יותר יש רק סיכומים חודשיים, ולכן הקו בין סופי החודשים משוער. הממוצע מחושב מכל ${M.complete.length} העונות.`;
 }
 
 // ---------------------------------------------------------------- month chart
@@ -329,7 +330,7 @@ function hexAlpha(hex, a) {
 
 // ---------------------------------------------------------------- facts
 function renderFacts() {
-  const M = state.M, F = facts(M), c = M.current;
+  const M = state.M, F = facts(M), c = M.current, D = dailyStats(M);
   const cards = [];
 
   // 1. היום הגשום ביותר
@@ -340,6 +341,20 @@ function renderFacts() {
         <div><div class="t">העונה</div>${F.seasonMaxDay ? `<div class="big">${fmt(F.seasonMaxDay.mm)}<small> ${mmU}</small></div><div class="s">${fDate(F.seasonMaxDay.date)}</div>` : '<div class="big">—</div><div class="s">עוד לא ירד גשם</div>'}</div>
       </div>
       <p>${F.seasonMaxDay ? `היום הגשום של העונה ${F.seasonMaxDay.rank === 1 ? '<b>שובר את השיא!</b>' : `היה נכנס למקום <b>${F.seasonMaxDay.rank}</b> מתוך ${F.seasonMaxDay.of} בטבלת ימי השיא השנתיים.`} ` : ''}בממוצע, היום הגשום של עונה מביא ${fmt(F.avgMaxDay)} ${mmU}.</p>
+      ${D ? `<p class="est" style="margin-top:12px">5 הימים הגשומים ביותר מאז ${D.from.years}:</p><ol class="rank">${D.topDays.map((d) => `<li class="${d.s.isCurrent ? 'me' : ''}"><span class="grow">${fDate(d.date)}${d.s.isCurrent ? ' · העונה' : ''}</span><span class="mm">${fmt(d.mm)} ${mmU}</span></li>`).join('')}</ol>` : ''}
+    </article>`);
+  }
+
+  // היום בהיסטוריה
+  if (D) {
+    const o = D.onThisDay;
+    cards.push(`<article class="card fact"><h3><span class="ico">🗓️</span>${fDate(M.today, false)} בשנים קודמות</h3>
+      <div class="vs">
+        <div><div class="t">שנים עם גשם בתאריך הזה</div><div class="big">${o.rainy.length}<small> מתוך ${o.n}</small></div>${o.max.mm > 0 ? `<div class="s">הכי הרבה: ${fmt(o.max.mm)} ${mmU} ב-${o.max.y}</div>` : ''}</div>
+        <div><div class="t">בשבוע שאחרי התאריך הזה</div><div class="big">${fmt(D.nextWeekAvg)}<small> ${mmU}</small></div><div class="s">בממוצע · ירד גשם ב-${D.nextWeekRainyYears} מתוך ${D.n} שנים</div></div>
+      </div>
+      ${o.rainy.length ? `<p>${o.rainy.map((h) => `${h.y}: ${fmt(h.mm)} ${mmU}`).join(' · ')}</p>` : '<p>בתאריך הזה לא ירד גשם באף אחת מהשנים האלה.</p>'}
+      <p class="est">לפי המדידות היומיות של ${D.n} העונות ${D.from.years}–${D.to.years}</p>
     </article>`);
   }
 
@@ -369,6 +384,7 @@ function renderFacts() {
       ${cols.map((x) => `<div class="col ${x.k === hitMonth ? 'hit' : ''}"><span class="p">${fmt0(x.p)}%</span><i style="height:${(70 * x.p) / maxP}%"></i><span>${x.name}</span></div>`).join('')}
     </div>
     <p class="est">באיזה חודש עבר המצטבר ${SIGNIFICANT_MM} ${mmU} ב-${sig.n} העונות הקודמות (לפי סיכומים חודשיים)</p>
+    ${D ? sigTimeline(M, D) : ''}
   </article>`);
 
   // 3. רצף יבש
@@ -378,7 +394,8 @@ function renderFacts() {
       <div><div class="t">הרצף הארוך ביותר העונה</div><div class="big">${dry ? fmt0(dry.len) : '—'}<small> ימים</small></div>${dry && dry.len ? `<div class="s">${fDate(dry.from, false)} – ${fDate(dry.to, false)}${dry.ongoing ? ' (נמשך)' : ''}</div>` : ''}</div>
       <div><div class="t">ימים מאז הגשם האחרון</div><div class="big">${dry ? fmt0(dry.current) : '—'}<small> ימים</small></div></div>
     </div>
-    <p class="est">נספר מהגשם הראשון של העונה. בשנים הקודמות יש רק סיכומים חודשיים, ולכן הרצף נמדד מהעונה הנוכחית והלאה.</p>
+    ${D ? `<p>בלב החורף (נובמבר–מרץ) הרצף היבש הארוך ביותר בעונה נמשך בממוצע <b>${fmt0(D.avgGap)} ימים</b>. השיא מאז ${D.from.years}: <b>${D.recordGap.gap.len} ימים</b> בעונת ${esc(D.recordGap.s.label)} (${fDate(D.recordGap.gap.from, false)} – ${fDate(D.recordGap.gap.to)}).</p>` : ''}
+    <p class="est">נספר מהגשם הראשון של העונה. ההשוואה לשנים קודמות לפי המדידות היומיות מ-${D ? D.from.years : ''}.</p>
   </article>`);
 
   // 4. אותו תאריך בשנה שעברה
@@ -400,8 +417,21 @@ function renderFacts() {
       <div><div class="t">דירוג עד היום</div><div class="big">${F.rankToDate.rank}<small> מתוך ${F.rankToDate.of}</small></div><div class="s">לפי כמות הגשם עד ${fDate(M.today, false)}</div></div>
       <div><div class="t">מהממוצע לעונה שלמה</div><div class="big">${fmt0((100 * c.total) / M.avgTotal)}<small>%</small></div><div class="s">חסרים ${fmt(Math.max(0, M.avgTotal - c.total))} ${mmU} לממוצע</div></div>
     </div>
-    <p class="est">הדירוג משוער: בשנים הקודמות הכמות לתאריך מחושבת מסיכומים חודשיים.</p>
+    <p class="est">${D ? `מדויק לעונות מ-${D.from.years}; לעונות מוקדמות יותר הכמות לתאריך מחושבת מסיכומים חודשיים.` : 'הדירוג משוער: בשנים הקודמות הכמות לתאריך מחושבת מסיכומים חודשיים.'}</p>
   </article>`);
+
+  // עוצמת הגשם
+  if (D) {
+    const maxB = Math.max(...D.bucketsAvg, ...D.bucketsCur, 1);
+    cards.push(`<article class="card fact"><h3><span class="ico">💧</span>כמה חזק יורד הגשם</h3>
+      <div class="legend-row"><span><i class="sw box" style="background:${css('--s-current')}"></i>העונה</span><span><i class="sw box" style="background:${css('--s-avg')}"></i>ממוצע לעונה שלמה (${D.from.years}–${D.to.years})</span></div>
+      <div class="buckets">${BUCKETS.map((b, i) => `<div class="bk"><span class="bl">${b.label} ${mmU}</span>
+        <span class="bt"><i style="width:${(100 * D.bucketsCur[i]) / maxB}%;background:${css('--s-current')}"></i></span><span class="bv">${D.bucketsCur[i]}</span>
+        <span class="bt"><i style="width:${(100 * D.bucketsAvg[i]) / maxB}%;background:${css('--s-avg')}"></i></span><span class="bv muted">${fmt(D.bucketsAvg[i])}</span></div>`).join('')}</div>
+      <p>ימים של 20 ${mmU} ומעלה הביאו העונה <b>${fmt0(D.heavyShareCur)}%</b> מהגשם (בממוצע: ${fmt0(D.heavyShareAvg)}%). רוב הכמות מגיעה ממעט ימים חזקים.</p>
+      <p class="est">מספר ימי הגשם לפי כמות יומית</p>
+    </article>`);
+  }
 
   // 6. שיאים
   const wt = F.wettest[0], dr = F.driest[0], wm = F.wettestMonth, md = F.mostDays;
@@ -415,6 +445,57 @@ function renderFacts() {
   </article>`);
 
   $('facts').innerHTML = cards.join('');
+}
+
+function sigTimeline(M, D) {
+  // ציר מספטמבר עד פברואר; לכל עונה: נקודה ריקה = הגשם הראשון, נקודה מלאה = חציית 20 מ"מ
+  const end = monthEndIdx(2), pos = (iso) => `${Math.min(100, (100 * idxOfDate(iso)) / end)}%`;
+  const rows = [...D.rows].reverse();
+  const cur = M.current.daily?.length ? { s: M.current, first: M.current.daily[0].date, sig: D.curSig } : null;
+  const row = (r, me) => `<div class="tl-row ${me ? 'me' : ''}"><span class="tl-y">${esc(r.s.label)}</span><span class="tl-track">
+    ${r.first ? `<i class="tl-first" style="inset-inline-start:${pos(r.first)}" title="גשם ראשון: ${fDate(r.first)}"></i>` : ''}
+    ${r.sig ? `<i class="tl-sig" style="inset-inline-start:${pos(r.sig)}" title="20 מ&quot;מ: ${fDate(r.sig)}"></i>` : ''}</span></div>`;
+  const ticks = [9, 10, 11, 12, 1, 2].map((m) => `<span style="inset-inline-start:${(100 * MSTART[m]) / end}%">${MONTH_SHORT[m]}</span>`).join('');
+  return `<p style="margin-top:14px"><b>לפי המדידות היומיות:</b> בממוצע הגשם הראשון יורד ב-${D.avgFirst.d} ב${MONTH_NAMES[D.avgFirst.m]}, ו-${SIGNIFICANT_MM} ${mmU} מצטברים עד ${D.avgSig.d} ב${MONTH_NAMES[D.avgSig.m]}.${D.curSig ? ` השנה זה קרה מוקדם יותר מאשר ב-${D.sigEarlierThan} מתוך ${D.n} העונות.` : ''}</p>
+    <div class="timeline" role="img" aria-label="תאריכי תחילת הגשם בכל עונה">
+      ${cur ? row(cur, true) : ''}${rows.map((r) => row(r, false)).join('')}
+      <div class="tl-row"><span class="tl-y"></span><span class="tl-ticks">${ticks}</span></div>
+    </div>
+    <div class="legend-row"><span><i class="tl-first static"></i>גשם ראשון</span><span><i class="tl-sig static"></i>מצטבר ${SIGNIFICANT_MM} ${mmU}</span></div>`;
+}
+
+// ---------------------------------------------------------------- rain calendar
+function renderCalendar() {
+  const M = state.M;
+  const list = M.seasons.filter((s) => s.daily && s.daily.length).reverse();
+  if (!list.length) { $('calCard').hidden = true; return; }
+  const sel = $('calSeason');
+  if (!sel.options.length) {
+    sel.innerHTML = list.map((s) => `<option value="${s.y}">${esc(s.label)} ${s.years} — ${fmt0(s.total)} ${mmU}</option>`).join('');
+    sel.addEventListener('change', drawCalendar);
+  }
+  drawCalendar();
+}
+function drawCalendar() {
+  const M = state.M, s = M.byYear.get(Number($('calSeason').value)) || M.current;
+  const by = new Map(s.daily.map((d) => [d.date, d]));
+  const months = RAIN_MONTHS.concat(s.mm[6] > 0 ? [6] : []);
+  const lvl = (mm) => (mm <= 0 ? 0 : mm < 1 ? 1 : mm < 5 ? 2 : mm < 10 ? 3 : mm < 20 ? 4 : mm < 40 ? 5 : 6);
+  const ym = months.map((m) => { const y = m >= 9 ? s.y : s.y + 1; return { m, y, n: new Date(Date.UTC(y, m, 0)).getUTCDate() }; });
+  // עמודה לכל חודש (מימין לשמאל: ספטמבר ← מאי), שורה לכל יום
+  let html = `<div class="cal" style="--cols:${months.length}"><span></span>${ym.map(({ m }) => `<span class="cal-h">${MONTH_SHORT[m]}</span>`).join('')}`;
+  for (let d = 1; d <= 31; d++) {
+    html += `<span class="cal-n">${d % 5 === 0 || d === 1 ? d : ''}</span>`;
+    for (const { m, y, n } of ym) {
+      if (d > n) { html += '<span class="cal-x"></span>'; continue; }
+      const iso = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      const e = by.get(iso), future = s.isCurrent && iso > M.today;
+      html += `<button type="button" class="cal-d l${e ? lvl(e.mm) : 0}${future ? ' fut' : ''}" data-d="${iso}" aria-label="${fDate(iso)}: ${e ? fmt(e.mm) + ' מ״מ' : 'בלי גשם'}"></button>`;
+    }
+  }
+  html += `<span class="cal-n">סה"כ</span>${ym.map(({ m }) => `<span class="cal-t">${fmt0(s.mm[m])}</span>`).join('')}</div>`;
+  $('calGrid').innerHTML = html;
+  $('calInfo').textContent = `${s.label} ${s.years}: ${fmt(s.total)} ${mmU} ב-${s.rainDays} ימי גשם. לחצו על יום לפרטים.`;
 }
 
 // ---------------------------------------------------------------- table & export
@@ -580,6 +661,12 @@ function wire() {
     const row = e.target.closest('.edit-row'); if (!row) return;
     $('entryDate').value = row.dataset.date; fillEntry(row.dataset.date);
     $('entryForm').scrollIntoView({ behavior: 'smooth', block: 'center' }); $('entryMm').focus({ preventScroll: true });
+  });
+  $('calGrid').addEventListener('click', (e) => {
+    const b = e.target.closest('.cal-d'); if (!b) return;
+    const s = state.M.byYear.get(Number($('calSeason').value));
+    const d = s?.daily.find((x) => x.date === b.dataset.d);
+    $('calInfo').textContent = `${wdFmt.format(new Date(b.dataset.d + 'T12:00:00Z'))}, ${fDate(b.dataset.d)}: ${d ? fmt(d.mm) + ' ' + mmU + (d.note ? ' — ' + d.note : '') : 'לא ירד גשם'}`;
   });
   $('auditBox').addEventListener('toggle', (e) => { if (e.target.open) loadAudit(); });
   $('exportCsv').addEventListener('click', exportCsv);

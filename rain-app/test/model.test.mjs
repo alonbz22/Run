@@ -79,3 +79,29 @@ test('cumSeries for daily season stops at last index', () => {
   const c = cumSeries(s, 3);
   assert.deepEqual(c.slice(0, 5), [0, 5, 5, 5, null]);
 });
+
+import { longestGap, crossDate, dailyStats } from '../public/js/model.js';
+
+test('winter dry spell is clipped to Nov–Mar', () => {
+  const daily = [{ date: '2016-10-20', mm: 3 }, { date: '2016-11-10', mm: 5 }, { date: '2017-02-16', mm: 2 }, { date: '2017-05-01', mm: 1 }];
+  const g = longestGap(daily, 2016);
+  assert.deepEqual(g, { len: 97, from: '2016-11-11', to: '2017-02-15' });
+});
+
+test('crossDate finds the day the threshold is reached', () => {
+  assert.equal(crossDate([{ date: '2020-10-01', mm: 5 }, { date: '2020-11-03', mm: 15 }, { date: '2020-11-04', mm: 1 }], 20), '2020-11-03');
+  assert.equal(crossDate([{ date: '2020-10-01', mm: 5 }], 20), null);
+});
+
+test('dailyStats uses past daily seasons', () => {
+  const a = api();
+  a.firstDailySeason = 2025;
+  a.daily.unshift(['2025-10-15', 2], ['2025-11-20', 30], ['2025-12-12', 8], ['2026-01-05', 45]);
+  const D = dailyStats(buildModel(a));
+  assert.equal(D.n, 1);
+  assert.equal(D.topDays[0].mm, 45);
+  assert.equal(D.rows[0].sig, '2025-11-20');
+  assert.equal(D.onThisDay.rainy.length, 1);
+  assert.equal(D.onThisDay.rainy[0].mm, 8);
+  assert.deepEqual(D.bucketsCur, [1, 0, 0, 1, 2, 0]);
+});

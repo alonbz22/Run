@@ -215,3 +215,94 @@ export function trend(M) {
   for (const s of list) { const d = Math.floor(s.y / 10) * 10; if (!decades.has(d)) decades.set(d, []); decades.get(d).push(s.total); }
   return { ma, decades: [...decades.entries()].map(([d, v]) => ({ decade: d, avg: mean(v), n: v.length })) };
 }
+
+// =====================================================================
+// סטטיסטיקות שמתאפשרות בזכות נתונים יומיים (מ-2013-14 והלאה)
+// =====================================================================
+export const BUCKETS = [
+  { min: 0, max: 1, label: 'עד 1' },
+  { min: 1, max: 5, label: '1–5' },
+  { min: 5, max: 10, label: '5–10' },
+  { min: 10, max: 20, label: '10–20' },
+  { min: 20, max: 40, label: '20–40' },
+  { min: 40, max: Infinity, label: '40+' },
+];
+const bucketOf = (mm) => { const i = BUCKETS.findIndex((b) => mm < b.max); return i < 0 ? BUCKETS.length - 1 : i; };
+
+/** הרצף היבש הארוך ביותר בלב החורף (1 בנובמבר – 31 במרץ), בין ימי גשם */
+export function longestGap(daily, season) {
+  const y = season ?? seasonOf(daily[0]?.date || '2000-10-01');
+  const winStart = `${y}-11-01`, winEnd = `${y + 1}-03-31`;
+  let best = { len: 0, from: null, to: null };
+  for (let i = 1; i < daily.length; i++) {
+    let from = addDays(daily[i - 1].date, 1), to = addDays(daily[i].date, -1);
+    if (to < winStart || from > winEnd) continue;
+    if (from < winStart) from = winStart;
+    if (to > winEnd) to = winEnd;
+    const len = daysBetween(from, to) + 1;
+    if (len > best.len) best = { len, from, to };
+  }
+  return best;
+}
+/** התאריך שבו המצטבר העונתי עבר סף מסוים */
+export function crossDate(daily, threshold) {
+  let acc = 0;
+  for (const d of daily) { acc += d.mm; if (acc >= threshold - 1e-9) return d.date; }
+  return null;
+}
+/** ממוצע של ימים-בעונה → תווית "D בחודש" */
+export function avgIdxLabel(idxs) {
+  if (!idxs.length) return null;
+  const { m, d } = idxToMonthDay(Math.round(mean(idxs)));
+  return { m, d, idx: Math.round(mean(idxs)) };
+}
+
+export function dailyStats(M) {
+  const c = M.current;
+  const past = M.complete.filter((s) => s.daily && s.daily.length);
+  if (!past.length) return null;
+  const out = { n: past.length, from: past[0], to: past[past.length - 1] };
+
+  // הימים הגשומים ביותר ברשומה היומית
+  const all = past.concat(c.daily ? [c] : []).flatMap((s) => s.daily.map((d) => ({ ...d, s })));
+  out.topDays = [...all].sort((a, b) => b.mm - a.mm).slice(0, 5);
+
+  // תחילת העונה: הגשם הראשון וחציית 20 מ"מ
+  const rows = past.map((s) => ({ s, first: s.daily[0]?.date || null, sig: crossDate(s.daily, SIGNIFICANT_MM), last: s.daily[s.daily.length - 1]?.date || null, gap: longestGap(s.daily, s.y) }));
+  out.rows = rows;
+  out.avgFirst = avgIdxLabel(rows.filter((r) => r.first).map((r) => idxOfDate(r.first)));
+  out.avgSig = avgIdxLabel(rows.filter((r) => r.sig).map((r) => idxOfDate(r.sig)));
+  out.avgLast = avgIdxLabel(rows.filter((r) => r.last).map((r) => idxOfDate(r.last)));
+  const curSig = c.daily ? crossDate(c.daily, SIGNIFICANT_MM) : null;
+  out.curSig = curSig;
+  if (curSig) out.sigEarlierThan = rows.filter((r) => !r.sig || idxOfDate(r.sig) > idxOfDate(curSig)).length;
+
+  // רצפים יבשים באמצע החורף
+  out.avgGap = mean(rows.map((r) => r.gap.len));
+  out.recordGap = rows.reduce((a, b) => (b.gap.len > a.gap.len ? b : a), rows[0]);
+  out.curGap = c.daily?.length ? longestGap(c.daily, c.y) : null;
+
+  // התפלגות עוצמות: כמה ימי גשם בכל טווח, העונה מול ממוצע עונה
+  const count = (daily) => { const a = BUCKETS.map(() => 0); for (const d of daily) a[bucketOf(d.mm)]++; return a; };
+  const perSeason = past.map((s) => count(s.daily));
+  out.bucketsAvg = BUCKETS.map((_, i) => mean(perSeason.map((x) => x[i])));
+  out.bucketsCur = count(c.daily || []);
+  const heavyShare = (daily) => { const t = daily.reduce((a, b) => a + b.mm, 0); return t ? (100 * daily.filter((d) => d.mm >= 20).reduce((a, b) => a + b.mm, 0)) / t : 0; };
+  out.heavyShareAvg = mean(past.map((s) => heavyShare(s.daily)));
+  out.heavyShareCur = heavyShare(c.daily || []);
+
+  // היום בהיסטוריה: מה ירד בתאריך הזה בשנים הקודמות
+  const md = M.today.slice(5);
+  const hits = past.map((s) => {
+    const y = Number(md.slice(0, 2)) >= 9 ? s.y : s.y + 1;
+    const hit = s.daily.find((d) => d.date === `${y}-${md}`);
+    return { s, y, mm: hit?.mm || 0 };
+  });
+  out.onThisDay = { rainy: hits.filter((h) => h.mm > 0), n: hits.length, max: hits.reduce((a, b) => (b.mm > a.mm ? b : a), hits[0]) };
+
+  // השבוע הקרוב בשנים קודמות: ממוצע הגשם ב-7 הימים הבאים
+  const t = M.todayIdx;
+  out.nextWeekAvg = mean(past.map((s) => (s.cum[Math.min(t + 7, SEASON_DAYS - 1)] ?? 0) - (s.cum[t] ?? 0)));
+  out.nextWeekRainyYears = past.filter((s) => (s.cum[Math.min(t + 7, SEASON_DAYS - 1)] ?? 0) - (s.cum[t] ?? 0) > 0).length;
+  return out;
+}

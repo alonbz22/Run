@@ -210,6 +210,7 @@ dialog::backdrop { background: rgba(0,0,0,.45); }
 
 /* ---------- desktop ---------- */
 @media (min-width: 760px) {
+  .cal-d, .cal-x { height: 14px; }
   .tabs { position: sticky; top: 61px; inset: auto; justify-content: flex-start; gap: 4px; background: transparent; border: 0; padding: 0 0 12px; z-index: 15; }
   .tabs [role=tab] { flex: none; flex-direction: row; gap: 8px; padding: 8px 16px; min-height: 42px; font-size: .92rem; background: var(--surface); border: 1px solid var(--line); border-radius: 99px; }
   .tabs [role=tab][aria-selected=true] { background: var(--accent); color: #fff; border-color: var(--accent); }
@@ -224,3 +225,48 @@ dialog::backdrop { background: rgba(0,0,0,.45); }
 }
 @media (max-width: 380px) { .kpi .k-value { font-size: 1.6rem; } .kpi.hero .k-value { font-size: 2.3rem; } }
 @media (forced-colors: active) { .meter > i, .bars .track i, .day-row .bar i { background: CanvasText; } }
+
+/* ---------- rain calendar ---------- */
+.small-select { width: auto; min-height: 38px; padding: 4px 8px; font-size: .88rem; }
+.cal { display: grid; grid-template-columns: 2.2em repeat(var(--cols), minmax(0, 1fr)); gap: 2px 3px; align-items: center; }
+.cal-h { font-size: .74rem; color: var(--ink-2); font-weight: 700; text-align: center; padding-bottom: 2px; }
+.cal-n { font-size: .66rem; color: var(--muted); text-align: center; font-variant-numeric: tabular-nums; }
+.cal-t { font-size: .74rem; text-align: center; font-variant-numeric: tabular-nums; color: var(--ink); font-weight: 700; padding-top: 4px; }
+.cal-d { height: 11px; border: 0; padding: 0; border-radius: 2px; background: var(--grid); cursor: pointer; min-width: 0; display: block; }
+.cal-x { height: 11px; }
+.cal-d.fut { opacity: .35; cursor: default; }
+.cal-d.l1 { background: #cce3fd; } .cal-d.l2 { background: #84b9f3; } .cal-d.l3 { background: #338ced; }
+.cal-d.l4 { background: #2370cd; } .cal-d.l5 { background: #1757ac; } .cal-d.l6 { background: #0e3d7e; }
+@media (prefers-color-scheme: dark) {
+  .cal-d.l1 { background: #0e3d7e; } .cal-d.l2 { background: #1757ac; } .cal-d.l3 { background: #2370cd; }
+  .cal-d.l4 { background: #338ced; } .cal-d.l5 { background: #84b9f3; } .cal-d.l6 { background: #cce3fd; }
+}
+.cal-d:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+.cal-legend { align-items: center; margin-top: 10px; }
+.cal-legend .cal-d { width: 14px; height: 14px; flex: none; cursor: default; display: inline-block; }
+
+/* ---------- season-start timeline ---------- */
+.timeline { display: flex; flex-direction: column; gap: 2px; margin-top: 10px; }
+.tl-row { display: grid; grid-template-columns: 4.2em 1fr; align-items: center; gap: 8px; min-height: 18px; }
+.tl-y { font-size: .75rem; color: var(--ink-2); }
+.tl-row.me .tl-y { font-weight: 800; color: var(--s-current); }
+.tl-track { position: relative; height: 16px; border-bottom: 1px dashed var(--line); direction: ltr; }
+.tl-row.me .tl-track { background: var(--accent-soft); border-radius: 4px; }
+.tl-ticks { position: relative; height: 16px; direction: ltr; }
+.tl-ticks span { position: absolute; font-size: .66rem; color: var(--muted); transform: translateX(-2px); }
+.timeline i, .legend-row i.tl-first, .legend-row i.tl-sig { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.tl-track i { position: absolute; top: 3px; margin-left: -5px; }
+.tl-first { border: 2px solid var(--s-avg); background: var(--surface); box-sizing: border-box; }
+.tl-sig { background: var(--s-current); box-shadow: 0 0 0 2px var(--surface); }
+.tl-row:not(.me) .tl-sig { background: var(--ink-2); }
+
+/* ---------- intensity buckets ---------- */
+.buckets { display: flex; flex-direction: column; gap: 3px; }
+.bk { display: grid; grid-template-columns: 4.6em 1fr 2.4em; gap: 2px 8px; align-items: center; padding: 3px 0; border-bottom: 1px solid var(--line); }
+.bk:last-child { border-bottom: 0; }
+.bl { grid-row: span 2; font-size: .8rem; color: var(--ink-2); white-space: nowrap; }
+.bt { height: 9px; background: var(--grid); border-radius: 3px; position: relative; overflow: hidden; }
+.bt i { position: absolute; inset-block: 0; inset-inline-start: 0; border-radius: 3px; }
+.bv { font-size: .78rem; font-variant-numeric: tabular-nums; font-weight: 700; }
+.bv.muted { color: var(--muted); font-weight: 600; }
+.rank li.me { background: var(--accent-soft); border-radius: 6px; }
