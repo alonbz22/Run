@@ -1,5 +1,5 @@
 // גשם בקיבוץ מגן — ממשק המשתמש
-import { buildModel, summary, facts, trend, seasonCategory, normalSeries, dailyStats, BUCKETS, idxOfDate, SEASON_MONTHS, RAIN_MONTHS, MONTH_NAMES, MONTH_SHORT, MSTART, monthEndIdx, idxToMonthDay, SIGNIFICANT_MM, seasonOf } from './model.js?v=24';
+import { buildModel, summary, facts, trend, seasonCategory, normalSeries, dailyStats, BUCKETS, idxOfDate, SEASON_MONTHS, RAIN_MONTHS, MONTH_NAMES, MONTH_SHORT, MSTART, monthEndIdx, idxToMonthDay, SIGNIFICANT_MM, seasonOf } from './model.js?v=25';
 
 const $ = (id) => document.getElementById(id);
 const state = { M: null, me: { role: null }, charts: {}, tab: 'home', compareYear: null, showLast: null, showNormal: false, rendered: new Set() };
@@ -514,7 +514,7 @@ function renderFacts() {
       <li><span class="grow">הכי הרבה ימי גשם: ${esc(md.label)} <span class="hint">${md.years}</span></span><span class="mm">${md.rainDays} ימים</span></li>
     </ol>
     <figure class="inline-photo">${photoHTML(photoById('barn-1995'), 'בעונה הגשומה ביותר שנמדדה')}</figure>
-    ${F.incomplete.length ? `<p class="est">העונות ${F.incomplete.map((x) => `<bdi>${x.years}</bdi>`).join(' ו-')} לא נכללות בשיאים ובממוצע, כי חסרים בהן חודשי חורף.</p>` : ''}`));
+`));
 
   // חודשי החורף: ממוצע, השנה הגשומה והשחונה בכל חודש
   {
@@ -546,8 +546,7 @@ function renderFacts() {
   // 5. ההפסקה הארוכה ביותר בגשמים
   if (D) {
     const g = D.recordGap;
-    cards.push(card('☀️', 'ההפסקה הארוכה ביותר בגשמים', `${g.gap.len} ימים בלי טיפת גשם באמצע החורף, בעונת ${heb(g.s)}: מ-${fDate(g.gap.from, false)} ועד ${fDate(g.gap.to)}.`,
-      `<p class="est">לפי המדידות היומיות מעונת <bdi>${D.from.years}</bdi>. נספרו רק הפסקות בין נובמבר למרץ.</p>`));
+    cards.push(card('☀️', 'ההפסקה הארוכה ביותר בגשמים', `${g.gap.len} ימים בלי טיפת גשם באמצע החורף, בעונת ${heb(g.s)}: מ-${fDate(g.gap.from, false)} ועד ${fDate(g.gap.to)}.`, ''));
   }
 
   // 7. שנים דומות
@@ -556,10 +555,6 @@ function renderFacts() {
     const pctAbove = S.similar ? Math.round((100 * S.similarAbove) / S.similar) : 0;
     const runTxt = F.run.len >= 2 ? `<p>לפני העונה הנוכחית היו <b>${F.run.len} עונות ברצף ${F.run.below ? 'מתחת' : 'מעל'} לממוצע</b>.</p>` : '';
     cards.push(card('🔭', 'מה קרה בשנים שהתחילו כמו העונה הנוכחית', S.similar ? `${S.similarAbove === S.similar ? `בעבר, ${S.similar === 1 ? 'העונה היחידה' : `כל ${S.similar} העונות`} שהתחילו גשומות כמו העונה הנוכחית ${S.similar === 1 ? 'הסתיימה' : 'הסתיימו'} מעל הממוצע` : S.similarAbove === 0 ? `בעבר, אף אחת מ-${S.similar} העונות שהתחילו כמו העונה הנוכחית לא הסתיימה מעל הממוצע` : `בעבר, ${pctAbove >= 70 ? 'רוב' : pctAbove >= 40 ? 'חלק' : 'מיעוט'} העונות שהתחילו כמו העונה הנוכחית (${S.similarAbove} מתוך ${S.similar}) הסתיימו מעל הממוצע`}. זה סימן, לא הבטחה.` : '', `
-      <div class="vs">
-        <div><div class="t">כדי להגיע לממוצע חסרים</div><div class="big">${need > 0 ? fmt0(need) : '0'}<small> ${mmU}</small></div><div class="s">${need > 0 ? `מהיום ועד סוף העונה יורדים בממוצע ${fmt0(S.restAvg)} ${mmU}` : 'העונה כבר עברה את הממוצע!'}</div></div>
-        <div><div class="t">עונות שהיו גשומות כך עד ${fDate(M.today, false)}</div><div class="big">${S.similar}<small> עונות</small></div>${S.similar ? `<div class="s">${S.similarAbove} מהן הסתיימו מעל הממוצע</div>` : ''}</div>
-      </div>
       ${runTxt}`));
   }
 
