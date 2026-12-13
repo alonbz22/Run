@@ -1,5 +1,5 @@
 // גשם בקיבוץ מגן — ממשק המשתמש
-import { buildModel, summary, facts, trend, seasonCategory, normalSeries, dailyStats, BUCKETS, idxOfDate, SEASON_MONTHS, RAIN_MONTHS, MONTH_NAMES, MONTH_SHORT, MSTART, monthEndIdx, idxToMonthDay, SIGNIFICANT_MM, seasonOf } from './model.js?v=30';
+import { buildModel, summary, facts, trend, seasonCategory, normalSeries, dailyStats, BUCKETS, idxOfDate, SEASON_MONTHS, RAIN_MONTHS, MONTH_NAMES, MONTH_SHORT, MSTART, monthEndIdx, idxToMonthDay, SIGNIFICANT_MM, seasonOf } from './model.js?v=31';
 
 const $ = (id) => document.getElementById(id);
 const state = { M: null, me: { role: null }, charts: {}, tab: 'home', compareYear: null, showLast: null, showNormal: false, rendered: new Set() };
@@ -536,6 +536,21 @@ function renderFacts() {
       ${D ? `<p style="margin-top:12px"><b>5 הימים הגשומים ביותר מאז <bdi>${D.from.years}</bdi>:</b></p><ol class="rank">${D.topDays.map((d) => `<li class="${d.s.isCurrent ? 'me' : ''}"><span class="grow">${fDate(d.date)}${d.s.isCurrent ? ' · בעונה הנוכחית' : ''}</span><span class="mm">${fmt(d.mm)} ${mmU}</span></li>`).join('')}</ol>
       <p class="est">מאז ${M.complete[0].y} המודד רושם את היום הגשום ביותר בכל עונה. רשימה של כל הימים יש רק מעונת <bdi>${D.from.years}</bdi>.</p>` : ''}
       <figure class="inline-photo">${photoHTML(photoById('pond-2013'), 'יום אחרי היום הגשום ביותר שנמדד')}</figure>`));
+  }
+
+  // גשם בקיץ (מאי עד אוגוסט)
+  {
+    const past = M.seasons.filter((x) => !x.isCurrent && !x.incomplete);
+    const may = past.filter((x) => x.mm[5] > 0);
+    const mayMax = [...may].sort((a, b) => b.mm[5] - a.mm[5])[0];
+    const summer = [];
+    for (const x of past) for (const m of [6, 7, 8]) if (x.mm[m] > 0) summer.push({ s: x, m });
+    const yr = (x, m) => (m >= 9 ? x.y : x.y + 1);
+    const daysOf = (x, m) => (x.daily || []).filter((d) => Number(d.date.slice(5, 7)) === m).map((d) => Number(d.date.slice(8, 10)));
+    const sumTxt = summer.length
+      ? summer.map(({ s: x, m }) => { const dd = daysOf(x, m); return `ב${MONTH_NAMES[m]} ${yr(x, m)} ירדו ${fmt(x.mm[m])} ${mmU}${dd.length ? ` (${dd.length === 1 ? `ב-${dd[0]} ב${MONTH_NAMES[m]}` : `ב-${dd.slice(0, -1).join(', ')} וב-${dd.at(-1)} ב${MONTH_NAMES[m]}`})` : ''}`; }).join('; ') + `. ${summer.length === 1 ? 'זו הפעם היחידה' : 'רק בפעמים האלה'} שנמדד גשם ביוני, ביולי או באוגוסט.`
+      : 'ביוני, ביולי ובאוגוסט לא נמדד גשם אף פעם.';
+    cards.push(card('🌞', 'האם יורד גשם בקיץ?', `במאי ירד גשם ב-${may.length} מתוך ${past.length} השנים, ובדרך כלל רק טיפות. הכי הרבה: ${fmt(mayMax.mm[5])} ${mmU} במאי ${yr(mayMax, 5)}. ${sumTxt}`, ''));
   }
 
   // 5. ההפסקה הארוכה ביותר בגשמים

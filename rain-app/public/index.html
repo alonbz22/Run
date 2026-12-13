@@ -13,9 +13,9 @@
   <link rel="apple-touch-icon" href="/icons/icon-192.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="גשם במגן">
-  <link rel="stylesheet" href="/styles.css?v=30">
+  <link rel="stylesheet" href="/styles.css?v=31">
   <script src="/vendor/chart.umd.min.js" defer></script>
-  <script src="/js/app.js?v=30" type="module"></script>
+  <script src="/js/app.js?v=31" type="module"></script>
 </head>
 <body>
   <header class="topbar">
@@ -53,16 +53,16 @@
   <main id="main" hidden>
     <nav class="tabs" role="tablist" aria-label="ניווט">
       <button role="tab" data-tab="home" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3.6 5 6.5 8.3 6.5 11.7a6.5 6.5 0 0 1-13 0C5.5 11.3 8.4 8 12 3z"/></svg><span>עונת הגשם הנוכחית</span></button>
-      <button role="tab" data-tab="charts" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg><span>גרפים</span></button>
+      <button role="tab" data-tab="charts" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg><span>כל העונות</span></button>
       <button role="tab" data-tab="facts" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.3l6-.7z"/></svg><span>עובדות מעניינות</span></button>
-      <button role="tab" data-tab="table" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM3 10h18M3 15h18M9 5v14"/></svg><span>טבלה</span></button>
+      <button role="tab" data-tab="table" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM3 10h18M3 15h18M9 5v14"/></svg><span>טבלה מסכמת</span></button>
       <button role="tab" data-tab="edit" aria-selected="false" id="editTabBtn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg><span>הזנה</span></button>
     </nav>
 
     <!-- ===== עונת הגשם הנוכחית ===== -->
     <section class="panel" id="tab-home" role="tabpanel">
       <details class="about card" id="aboutData">
-        <summary><span aria-hidden="true">ℹ️</span> מאיפה הנתונים, ולמה חלק מההשוואות מתחילות רק ב-2013?</summary>
+        <summary><span aria-hidden="true">ℹ️</span> על הנתונים</summary>
         <div id="aboutText"></div>
       </details>
       <div class="kpis" id="kpis"></div>
