@@ -237,6 +237,7 @@ tr.inc td { opacity: .6; }
   .kpis { grid-template-columns: 2fr 1fr 1fr; }
   .kpi.hero, .kpi.wide-m { grid-column: auto; }
   .kpi.hero { grid-row: span 2; justify-content: center; }
+  .kpi.ly { grid-column: span 2; }
   .ph img { max-height: min(55vh, 420px); }
   .grid2 { grid-template-columns: 1fr 1fr; }
   .facts { grid-template-columns: 1fr 1fr; }
