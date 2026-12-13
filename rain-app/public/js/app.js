@@ -1,5 +1,5 @@
 // גשם בקיבוץ מגן — ממשק המשתמש
-import { buildModel, summary, facts, trend, seasonCategory, normalSeries, dailyStats, BUCKETS, idxOfDate, SEASON_MONTHS, RAIN_MONTHS, MONTH_NAMES, MONTH_SHORT, MSTART, monthEndIdx, idxToMonthDay, SIGNIFICANT_MM, seasonOf } from './model.js?v=9';
+import { buildModel, summary, facts, trend, seasonCategory, normalSeries, dailyStats, BUCKETS, idxOfDate, SEASON_MONTHS, RAIN_MONTHS, MONTH_NAMES, MONTH_SHORT, MSTART, monthEndIdx, idxToMonthDay, SIGNIFICANT_MM, seasonOf } from './model.js?v=10';
 
 const $ = (id) => document.getElementById(id);
 const state = { M: null, me: { role: null }, charts: {}, tab: 'home', compareYear: null, showLast: null, showNormal: false, rendered: new Set() };
@@ -154,7 +154,7 @@ function renderAbout() {
   const M = state.M, D0 = M.seasons.find((s) => s.daily);
   const first = M.complete[0], last = M.complete.at(-1);
   $('aboutText').innerHTML = `
-    <p>הנתונים מגיעים ממד הגשם של הקיבוץ, שמודד הגשם קורא ורושם.</p>
+    <p>הנתונים מגיעים ממד הגשם של הקיבוץ. במשך שנים רבות אסף ותיעד אותם אורי יעקבי, ולפני כמה שנים הוא העביר את המקל לבנו, עמית.</p>
     <ul>
       <li><b>מ-${first.y} יש סיכום לכל חודש</b> (כמה גשם ירד וכמה ימי גשם היו). לכן ההשוואות לפי עונה וחודש (ממוצע, שיאים, עשורים) מתחילות ב-${first.y}.</li>
       <li><b>מעונת <bdi>${D0?.years}</bdi> יש מדידה לכל יום.</b> לפני כן נשמר רק הסיכום החודשי. לכן כל מה שנוגע לימים בודדים (היום הגשום ביותר, לוח הגשם, רצף ימים יבשים, מה ירד בתאריך מסוים) מתחיל רק ב-<bdi>${D0?.years}</bdi>.</li>
@@ -476,14 +476,12 @@ function renderFacts() {
     const maxAvg = Math.max(...RAIN_MONTHS.map((m) => M.avgMonth[m]));
     const rows = RAIN_MONTHS.map((m) => {
       const byMm = [...M.complete].sort((a, b) => b.mm[m] - a.mm[m]);
-      const top = byMm[0], low = byMm.at(-1);
-      const zeros = M.complete.filter((s) => s.mm[m] === 0);
-      const lowTxt = zeros.length > 1 ? `לא ירד גשם בכלל ב-${zeros.length} שנים (האחרונה: ${yr(zeros.at(-1), m)})` : `${fmt(low.mm[m])} ${mmU} ב-${yr(low, m)}`;
+      const top = byMm[0];
       return `<div class="trow"><span class="tl">${MONTH_NAMES[m]}</span><span class="tv">${fmt(M.avgMonth[m])} ${mmU}</span>
         <span class="tb"><i style="width:${(100 * M.avgMonth[m]) / maxAvg}%;background:${css('--s-current')}"></i></span>
-        <span class="ts">הכי הרבה: <b>${fmt(top.mm[m])} ${mmU}</b> ב-${yr(top, m)} · הכי מעט: ${lowTxt}</span></div>`;
+        <span class="ts">הכי הרבה: <b>${fmt(top.mm[m])} ${mmU}</b> ב-${yr(top, m)}</span></div>`;
     }).join('');
-    cards.push(card('📆', 'כמה גשם יורד בכל חודש', '', `<p class="est" style="margin-top:0">המספר ליד כל חודש הוא הממוצע. מתחת: השנה שבה נמדד הכי הרבה גשם באותו חודש, והשנה שבה נמדד הכי מעט.</p>${rows}`));
+    cards.push(card('📆', 'כמה גשם יורד בכל חודש', '', `<p class="est" style="margin-top:0">המספר ליד כל חודש הוא הממוצע. מתחת: השנה שבה נמדד הכי הרבה גשם באותו חודש.</p>${rows}`));
   }
 
   // 2. היום הגשום ביותר
