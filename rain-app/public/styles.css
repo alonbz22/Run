@@ -354,3 +354,4 @@ figcaption { font-size: .85rem; color: var(--ink-2); margin-top: 6px; line-heigh
   .tabs { position: sticky; inset: 0 auto auto auto; border-top: 0; border-bottom: 1px solid var(--line); padding: calc(4px + env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) 4px max(6px, env(safe-area-inset-left)); margin: -14px calc(-1 * max(14px, env(safe-area-inset-right))) 0; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
   main { padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
 }
+.vs.one { grid-template-columns: 1fr; }

@@ -1,5 +1,5 @@
 // גשם בקיבוץ מגן — ממשק המשתמש
-import { buildModel, summary, facts, trend, seasonCategory, normalSeries, dailyStats, BUCKETS, idxOfDate, SEASON_MONTHS, RAIN_MONTHS, MONTH_NAMES, MONTH_SHORT, MSTART, monthEndIdx, idxToMonthDay, SIGNIFICANT_MM, seasonOf } from './model.js?v=5';
+import { buildModel, summary, facts, trend, seasonCategory, normalSeries, dailyStats, BUCKETS, idxOfDate, SEASON_MONTHS, RAIN_MONTHS, MONTH_NAMES, MONTH_SHORT, MSTART, monthEndIdx, idxToMonthDay, SIGNIFICANT_MM, seasonOf } from './model.js?v=6';
 
 const $ = (id) => document.getElementById(id);
 const state = { M: null, me: { role: null }, charts: {}, tab: 'home', compareYear: null, showLast: null, showNormal: false, rendered: new Set() };
@@ -468,15 +468,12 @@ function renderFacts() {
 
   // 2. היום הגשום ביותר
   if (F.recordDay) {
-    const r = F.seasonMaxDay;
-    const bottom = r ? (r.rank === 1 ? `היום הגשום ביותר בעונה הנוכחית שבר את השיא!` : `היום הגשום ביותר בעונה הנוכחית (${fmt(r.mm)} ${mmU}) ${r.mm >= F.avgMaxDay ? 'גשום יותר' : 'פחות גשום'} מהיום הגשום של עונה רגילה (${fmt0(F.avgMaxDay)} ${mmU}), אבל רחוק מהשיא של ${fmt(F.recordDay.mm)} ${mmU}.`) : 'בעונה הנוכחית עוד לא ירד גשם.';
-    cards.push(card('⛈️', 'היום הגשום ביותר', bottom, `
-      <div class="vs">
-        <div><div class="t">השיא מאז ${M.complete[0].y}</div><div class="big">${fmt(F.recordDay.mm)}<small> ${mmU}</small></div><div class="s">${fDate(F.recordDay.date)}</div></div>
-        <div><div class="t">בעונה הנוכחית</div>${r ? `<div class="big">${fmt(r.mm)}<small> ${mmU}</small></div><div class="s">${fDate(r.date)}</div>` : '<div class="big">—</div>'}</div>
+    cards.push(card('⛈️', 'היום הגשום ביותר', '', `
+      <div class="vs one">
+        <div><div class="t">היום הגשום ביותר מאז שהתחילו למדוד (${M.complete[0].y})</div><div class="big">${fmt(F.recordDay.mm)}<small> ${mmU}</small></div><div class="s">${fDate(F.recordDay.date)}</div></div>
       </div>
       ${D ? `<p style="margin-top:12px"><b>5 הימים הגשומים ביותר מאז <bdi>${D.from.years}</bdi>:</b></p><ol class="rank">${D.topDays.map((d) => `<li class="${d.s.isCurrent ? 'me' : ''}"><span class="grow">${fDate(d.date)}${d.s.isCurrent ? ' · בעונה הנוכחית' : ''}</span><span class="mm">${fmt(d.mm)} ${mmU}</span></li>`).join('')}</ol>
-      <p class="est">מדידה לכל יום יש רק מעונת <bdi>${D.from.years}</bdi>. לפני כן נשמר רק סיכום חודשי, ולכן רשימת חמשת הימים מתחילה שם. את השיא של כל עונה ישנה (המספר הגדול למעלה) רשם המודד בנפרד.</p>` : ''}
+      <p class="est">מדידה לכל יום יש רק מעונת <bdi>${D.from.years}</bdi>. לפני כן נשמר רק סיכום חודשי, ולכן רשימת חמשת הימים מתחילה שם. את השיא של כל עונה קודמת (המספר הגדול למעלה) רשם המודד בנפרד.</p>` : ''}
       <figure class="inline-photo">${photoHTML(photoById('kindergarten-2013'), 'יום אחרי היום הגשום ביותר שנמדד')}</figure>`));
   }
 
