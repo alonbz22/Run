@@ -1,5 +1,5 @@
 // גשם בקיבוץ מגן — ממשק המשתמש
-import { buildModel, summary, facts, trend, seasonCategory, normalSeries, dailyStats, BUCKETS, idxOfDate, SEASON_MONTHS, RAIN_MONTHS, MONTH_NAMES, MONTH_SHORT, MSTART, monthEndIdx, idxToMonthDay, SIGNIFICANT_MM, seasonOf } from './model.js?v=14';
+import { buildModel, summary, facts, trend, seasonCategory, normalSeries, dailyStats, BUCKETS, idxOfDate, SEASON_MONTHS, RAIN_MONTHS, MONTH_NAMES, MONTH_SHORT, MSTART, monthEndIdx, idxToMonthDay, SIGNIFICANT_MM, seasonOf } from './model.js?v=15';
 
 const $ = (id) => document.getElementById(id);
 const state = { M: null, me: { role: null }, charts: {}, tab: 'home', compareYear: null, showLast: null, showNormal: false, rendered: new Set() };
@@ -508,12 +508,14 @@ function renderFacts() {
 
   // 2. היום הגשום ביותר
   if (F.recordDay) {
+    // השיא הגבוה ביותר מלפני השיא הנוכחי (מהשיאים העונתיים שהמודד רשם מאז 1951)
+    const prevRec = M.complete.filter((x) => x.maxMm != null && x.y < F.recordDay.y).sort((a, b) => b.maxMm - a.maxMm)[0];
     cards.push(card('⛈️', 'היום הגשום ביותר', '', `
       <div class="vs one">
-        <div><div class="t">היום הגשום ביותר מאז שהתחילו למדוד (${M.complete[0].y})</div><div class="big">${fmt(F.recordDay.mm)}<small> ${mmU}</small></div><div class="s">${fDate(F.recordDay.date)}</div></div>
+        <div><div class="t">היום הגשום ביותר מאז ${M.complete[0].y}</div><div class="big">${fmt(F.recordDay.mm)}<small> ${mmU}</small></div><div class="s">${fDate(F.recordDay.date)}</div>${prevRec ? `<div class="s">השיא הקודם: ${fmt(prevRec.maxMm)} ${mmU}, בעונת ${heb(prevRec)}</div>` : ''}</div>
       </div>
       ${D ? `<p style="margin-top:12px"><b>5 הימים הגשומים ביותר מאז <bdi>${D.from.years}</bdi>:</b></p><ol class="rank">${D.topDays.map((d) => `<li class="${d.s.isCurrent ? 'me' : ''}"><span class="grow">${fDate(d.date)}${d.s.isCurrent ? ' · בעונה הנוכחית' : ''}</span><span class="mm">${fmt(d.mm)} ${mmU}</span></li>`).join('')}</ol>
-      <p class="est">מדידה לכל יום יש רק מעונת <bdi>${D.from.years}</bdi>. לפני כן נשמר רק סיכום חודשי, ולכן רשימת חמשת הימים מתחילה שם. את השיא של כל עונה קודמת (המספר הגדול למעלה) רשם המודד בנפרד.</p>` : ''}
+      <p class="est">איך יודעים שזה השיא מאז ${M.complete[0].y}? כבר מאז ${M.complete[0].y} המודד רשם בכל עונה את היום הגשום ביותר בה. רשימה מלאה של כל ימי הגשם נשמרה רק מעונת <bdi>${D.from.years}</bdi>, ולכן רשימת חמשת הימים מתחילה שם.</p>` : ''}
       <figure class="inline-photo">${photoHTML(photoById('kindergarten-2013'), 'יום אחרי היום הגשום ביותר שנמדד')}</figure>`));
   }
 
