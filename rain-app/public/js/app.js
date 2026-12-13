@@ -1,5 +1,5 @@
 // גשם בקיבוץ מגן — ממשק המשתמש
-import { buildModel, summary, facts, trend, seasonCategory, normalSeries, dailyStats, BUCKETS, idxOfDate, SEASON_MONTHS, RAIN_MONTHS, MONTH_NAMES, MONTH_SHORT, MSTART, monthEndIdx, idxToMonthDay, SIGNIFICANT_MM, seasonOf } from './model.js?v=29';
+import { buildModel, summary, facts, trend, seasonCategory, normalSeries, dailyStats, BUCKETS, idxOfDate, SEASON_MONTHS, RAIN_MONTHS, MONTH_NAMES, MONTH_SHORT, MSTART, monthEndIdx, idxToMonthDay, SIGNIFICANT_MM, seasonOf } from './model.js?v=30';
 
 const $ = (id) => document.getElementById(id);
 const state = { M: null, me: { role: null }, charts: {}, tab: 'home', compareYear: null, showLast: null, showNormal: false, rendered: new Set() };
@@ -163,7 +163,7 @@ function openPhoto(f) {
 }
 function renderPhotos() {
   // תמונות שמשולבות בטקסט במקום אחר לא חוזרות באלבום
-  const inline = new Set(['yard-1964', 'barn-1995', 'kindergarten-2013']);
+  const inline = new Set(['yard-1964', 'barn-1995', 'pond-2013']);
   $('gallery').innerHTML = PHOTOS.filter((x) => !inline.has(x.f)).map((x) => `<figure>${photoHTML(x)}</figure>`).join('');
   const dec = photoById('yard-1964');
   $('decPhoto').innerHTML = photoHTML(dec);
@@ -535,7 +535,7 @@ function renderFacts() {
       </div>
       ${D ? `<p style="margin-top:12px"><b>5 הימים הגשומים ביותר מאז <bdi>${D.from.years}</bdi>:</b></p><ol class="rank">${D.topDays.map((d) => `<li class="${d.s.isCurrent ? 'me' : ''}"><span class="grow">${fDate(d.date)}${d.s.isCurrent ? ' · בעונה הנוכחית' : ''}</span><span class="mm">${fmt(d.mm)} ${mmU}</span></li>`).join('')}</ol>
       <p class="est">מאז ${M.complete[0].y} המודד רושם את היום הגשום ביותר בכל עונה. רשימה של כל הימים יש רק מעונת <bdi>${D.from.years}</bdi>.</p>` : ''}
-      <figure class="inline-photo">${photoHTML(photoById('kindergarten-2013'), 'יום אחרי היום הגשום ביותר שנמדד')}</figure>`));
+      <figure class="inline-photo">${photoHTML(photoById('pond-2013'), 'יום אחרי היום הגשום ביותר שנמדד')}</figure>`));
   }
 
   // 5. ההפסקה הארוכה ביותר בגשמים
