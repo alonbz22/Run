@@ -1,5 +1,5 @@
 // גשם בקיבוץ מגן — ממשק המשתמש
-import { buildModel, summary, facts, trend, seasonCategory, normalSeries, dailyStats, BUCKETS, idxOfDate, SEASON_MONTHS, RAIN_MONTHS, MONTH_NAMES, MONTH_SHORT, MSTART, monthEndIdx, idxToMonthDay, SIGNIFICANT_MM, seasonOf } from './model.js?v=21';
+import { buildModel, summary, facts, trend, seasonCategory, normalSeries, dailyStats, BUCKETS, idxOfDate, SEASON_MONTHS, RAIN_MONTHS, MONTH_NAMES, MONTH_SHORT, MSTART, monthEndIdx, idxToMonthDay, SIGNIFICANT_MM, seasonOf } from './model.js?v=22';
 
 const $ = (id) => document.getElementById(id);
 const state = { M: null, me: { role: null }, charts: {}, tab: 'home', compareYear: null, showLast: null, showNormal: false, rendered: new Set() };
@@ -194,7 +194,6 @@ const SMALL = 5;
 const updFmt = new Intl.DateTimeFormat('he-IL', { timeZone: 'Asia/Jerusalem', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
 function renderKpis() {
   const M = state.M, S = summary(M), F = facts(M);
-  const scale = Math.max(M.avgTotal, S.total) || 1;
   const up = S.diffToDate >= 0;
   // המשפט המרכזי: לפי אחוזון (כמה עונות היו יבשות יותר עד התאריך הזה) — לא מושפע משנים חריגות
   let verdict = '', vcls = '';
@@ -208,14 +207,7 @@ function renderKpis() {
   const ly = F.lastYear;
   const lyD = ly ? ly.now - ly.toDate : 0;
   $('kpis').innerHTML = `
-    <div class="kpi hero">
-      <span class="k-label">סך הגשם בעונה הנוכחית</span>
-      <span class="k-value">${fmt(S.total)}<small>${mmU}</small></span>
-      ${verdict ? `<span class="k-verdict ${vcls}">${verdict}</span>` : ''}
-      <div class="meter" role="img" aria-label="${fmt(S.total)} מ&quot;מ מתוך ממוצע עונה שלמה של ${fmt0(M.avgTotal)} מ&quot;מ"><i style="width:${(100 * S.total) / scale}%"></i><b style="inset-inline-start:${(100 * S.avgToDate) / scale}%"></b></div>
-      <div class="meter-cap"><span><span aria-hidden="true" class="tick">│</span> הממוצע עד היום: ${fmt0(S.avgToDate)} ${mmU}</span><span>עונה שלמה: ${fmt0(M.avgTotal)} ${mmU}</span></div>
-      <span class="k-sub">כבר ירדו ${fmt0(S.pctOfSeason)}% מהגשם של עונה ממוצעת שלמה</span>
-    </div>
+    <div class="kpi hero gauge" id="gauge"></div>
     ${ly ? `<div class="kpi wide-m ly">
       <span class="k-label">לעומת השנה שעברה באותו תאריך</span>
       <span class="k-value">${Math.abs(lyD) < SMALL ? `<span class="delta">כמעט זהה</span><small>(${lyD > 0 ? '+' : lyD < 0 ? '−' : ''}${fmt(Math.abs(lyD))} ${mmU})</small>` : `<span class="delta ${lyD >= 0 ? 'up' : 'down'}">${fmt(Math.abs(lyD))}</span><small>${mmU} ${lyD > 0 ? 'יותר' : 'פחות'}</small>`}</span>
@@ -238,9 +230,87 @@ function renderKpis() {
         ? `<span class="k-value">${fmt(S.last.mm)}<small>${mmU}</small></span><span class="k-sub">${S.last.accum > 1 ? `מצטבר של ${S.last.accum} ימים, נמדד ` : ''}${fDate(S.last.date, false)} (${relDays(S.daysSinceLast)})</span>`
         : `<span class="k-value">—</span><span class="k-sub">עוד לא ירד גשם בעונה הנוכחית</span>`}
     </div>`;
+  renderGauge(S, verdict, vcls);
   const lr = M.lastReading;
   $('updated').textContent = state.offline ? 'אין חיבור: מוצגים הנתונים מהביקור הקודם' : M.api.lastUpdateAt ? `עודכן לאחרונה: ${updFmt.format(new Date(M.api.lastUpdateAt.replace(' ', 'T') + 'Z'))}` : lr ? `המדידה האחרונה: ${wdFmt.format(new Date(lr + 'T12:00:00Z'))}, ${fDate(lr, false)}` : '';
   $('updated').classList.toggle('off', !!state.offline);
+}
+
+// ---------------------------------------------------------------- מד הגשם: צינור מתמלא + פס ימים שאפשר לגרור ולנגן
+function renderGauge(S, verdict, vcls) {
+  const M = state.M, cur = M.current, T = M.todayIdx;
+  const byIdx = new Map((cur.daily || []).map((d) => [idxOfDate(d.date), d]));
+  const top = Math.ceil(Math.max(M.avgTotal * 1.12, S.total * 1.1) / 50) * 50;
+  const pct = (v) => `${Math.min(100, (100 * (v || 0)) / top)}%`;
+  const maxDay = Math.max(5, ...[...byIdx.values()].map((d) => d.mm));
+  const ticks = []; for (let v = 0; v <= top; v += top > 300 ? 100 : 50) ticks.push(v);
+  const months = SEASON_MONTHS.filter((m) => MSTART[m] > 0 && MSTART[m] <= T * 0.9);
+  const bars = [...byIdx.entries()].filter(([i]) => i <= T).map(([i, d]) => `<i style="inset-inline-start:${(100 * i) / T}%;height:${Math.max(4, (100 * Math.sqrt(d.mm)) / Math.sqrt(maxDay))}%"></i>`).join('');
+  $('gauge').innerHTML = `
+    <div class="g-top">
+      <div class="g-tube" aria-hidden="true">
+        <div class="g-funnel"></div>
+        <div class="g-glass">
+          ${ticks.map((v) => `<span class="g-tick" style="bottom:${pct(v)}">${v}</span>`).join('')}
+          <div class="g-water" id="gWater" style="height:${pct(S.total)}"></div>
+          <div class="g-mark full" style="bottom:${pct(M.avgTotal)}"><span>${fmt0(M.avgTotal)}<small>עונה שלמה</small></span></div>
+          <div class="g-mark avg" id="gAvg" style="bottom:${pct(S.avgToDate)}"><span><b id="gAvgV">${fmt0(S.avgToDate)}</b><small>ממוצע</small></span></div>
+        </div>
+      </div>
+      <div class="g-main">
+        <span class="k-label" id="gLabel"></span>
+        <span class="k-value"><span id="gNum"></span><small>${mmU}</small></span>
+        <span class="k-verdict" id="gVerdict"></span>
+        <span class="k-sub" id="gSub"></span>
+      </div>
+    </div>
+    <div class="g-ctrl"><button type="button" class="g-play" id="gPlay"><span aria-hidden="true">▶</span> נגנו את העונה</button><button type="button" class="g-today" id="gToday" hidden>חזרה להיום</button><span class="g-hint" id="gHint">גררו על הימים</span></div>
+    <div class="g-strip" id="gStrip" role="slider" tabindex="0" aria-label="בחירת יום בעונה" aria-valuemin="0" aria-valuemax="${T}">
+      <div class="g-bars">${bars}</div>
+      <div class="g-cursor" id="gCursor"><span class="g-tip" id="gTip"></span></div>
+    </div>
+    <div class="g-axis"><span class="g-now">היום</span>${months.map((m) => `<span style="inset-inline-start:${(100 * MSTART[m]) / T}%">${MONTH_SHORT[m]}</span>`).join('')}</div>`;
+
+  const show = (i) => {
+    i = Math.max(0, Math.min(T, i));
+    state.gIdx = i;
+    const v = cur.cum[i] ?? 0, a = M.avgCum[i] ?? 0, d = byIdx.get(i), isToday = i === T;
+    $('gLabel').textContent = isToday ? 'סך הגשם בעונה הנוכחית' : `מתחילת העונה ועד ${idxDate(i)}`;
+    $('gNum').textContent = fmt(v);
+    $('gVerdict').className = `k-verdict ${isToday ? vcls : ''}`;
+    $('gVerdict').innerHTML = isToday ? verdict : d ? `ביום הזה ירדו ${fmt(d.mm)} ${mmU}${d.accum > 1 ? ` (מצטבר של ${d.accum} ימים)` : ''}` : 'יום בלי גשם';
+    const diff = v - a;
+    $('gSub').innerHTML = `${isToday ? 'הממוצע עד היום' : 'הממוצע עד התאריך הזה'}: ${fmt0(a)} ${mmU} · <span class="nw">${Math.abs(diff) < SMALL ? 'כמעט זהה' : `${signed(Math.round(diff), fmt0)} ${mmU}`}</span>${isToday ? `<br>כבר ירדו ${fmt0(S.pctOfSeason)}% מהגשם של עונה ממוצעת שלמה` : ''}`;
+    $('gWater').style.height = pct(v);
+    $('gAvg').style.bottom = pct(a); $('gAvgV').textContent = fmt0(a);
+    $('gCursor').style.insetInlineStart = `${(100 * i) / T}%`;
+    const fr = i / T; $('gTip').className = `g-tip${fr > 0.8 ? ' end' : fr < 0.2 ? ' start' : ''}`;
+    $('gTip').textContent = `${idxDate(i)} · ${d ? `${fmt(d.mm)} ${mmU}` : 'יבש'}`;
+    $('gCursor').classList.toggle('on', !isToday || !!state.gPlaying);
+    $('gToday').hidden = isToday || !!state.gPlaying; $('gHint').hidden = !isToday && !state.gPlaying;
+    $('gStrip').setAttribute('aria-valuenow', i);
+    $('gStrip').setAttribute('aria-valuetext', `${idxDate(i)}: מתחילת העונה ${fmt(v)} מ"מ`);
+  };
+  const stop = () => { clearInterval(state.gTimer); state.gPlaying = false; $('gPlay').innerHTML = '<span aria-hidden="true">▶</span> נגנו את העונה'; };
+  clearInterval(state.gTimer); state.gPlaying = false;
+  show(T);
+  $('gPlay').addEventListener('click', () => {
+    if (state.gPlaying) { stop(); show(state.gIdx); return; }
+    state.gPlaying = true; $('gPlay').innerHTML = '<span aria-hidden="true">■</span> עצירה';
+    let i = state.gIdx >= T ? 0 : state.gIdx;
+    const step = Math.max(1, Math.round(T / 120));
+    show(i);
+    state.gTimer = setInterval(() => { i += step; if (i >= T) { stop(); show(T); } else show(i); }, 35);
+  });
+  $('gToday').addEventListener('click', () => show(T));
+  const strip = $('gStrip');
+  const at = (e) => { const r = strip.getBoundingClientRect(); return Math.round(((r.right - e.clientX) / r.width) * T); };
+  strip.addEventListener('pointerdown', (e) => { stop(); strip.setPointerCapture(e.pointerId); show(at(e)); });
+  strip.addEventListener('pointermove', (e) => { if (strip.hasPointerCapture(e.pointerId)) show(at(e)); });
+  strip.addEventListener('keydown', (e) => {
+    const k = { ArrowLeft: 1, ArrowRight: -1, Home: -T, End: T }[e.key];
+    if (k == null) return; e.preventDefault(); stop(); show((state.gIdx ?? T) + k);
+  });
 }
 
 function renderRecent() {

@@ -357,3 +357,36 @@ figcaption { font-size: .85rem; color: var(--ink-2); margin-top: 6px; line-heigh
   main { padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
 }
 .vs.one { grid-template-columns: 1fr; }
+
+/* ---------- מד הגשם (כרטיס ראשי) ---------- */
+.gauge { gap: 10px; }
+.g-top { display: flex; gap: 14px; align-items: stretch; }
+.g-main { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 2px; min-width: 0; }
+.g-tube { flex: none; width: 112px; display: flex; flex-direction: column; align-items: flex-end; padding-inline-start: 66px; box-sizing: border-box; }
+.g-funnel { margin-inline-end: -10px; }
+.g-funnel { width: 54px; height: 16px; background: rgba(255,255,255,.22); clip-path: polygon(0 0, 100% 0, 70% 100%, 30% 100%); }
+.g-glass { position: relative; width: 34px; height: 190px; border: 2px solid rgba(255,255,255,.55); border-top: 0; border-radius: 0 0 10px 10px; background: rgba(255,255,255,.08); }
+.g-water { position: absolute; inset-inline: 0; bottom: 0; border-radius: 0 0 8px 8px; background: linear-gradient(180deg, #8fd0ff 0%, #3a9cf0 100%); transition: height .18s ease-out; }
+.g-tick { display: none; position: absolute; inset-inline-end: calc(100% + 6px); transform: translateY(50%); font-size: .68rem; color: rgba(255,255,255,.6); font-variant-numeric: tabular-nums; }
+.g-mark { position: absolute; inset-inline: -6px; border-top: 2px solid rgba(255,255,255,.8); transition: bottom .18s ease-out; }
+.g-mark.avg { border-top: 2px dashed #ffd34d; }
+.g-mark span { position: absolute; inset-inline-end: calc(100% + 6px); align-items: flex-end; top: -9px; font-size: .78rem; font-weight: 700; line-height: 1; white-space: nowrap; display: flex; flex-direction: column; gap: 1px; color: #fff; }
+.g-mark.avg span { color: #ffd34d; }
+.g-mark small { font-size: .62rem; font-weight: 500; opacity: .85; }
+.g-mark.full span { top: -16px; }
+.g-ctrl { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; }
+.g-play, .g-today { font: inherit; font-size: .9rem; font-weight: 700; color: #fff; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.4); border-radius: 99px; padding: 8px 16px; min-height: 44px; cursor: pointer; }
+.g-today { background: transparent; }
+.g-hint { font-size: .82rem; color: rgba(255,255,255,.75); }
+.g-strip { position: relative; height: 64px; margin: 26px 6px 0; touch-action: none; cursor: ew-resize; border-bottom: 1px solid rgba(255,255,255,.35); outline-offset: 4px; }
+.g-bars i { position: absolute; bottom: 0; width: 4px; margin-inline-start: -2px; border-radius: 2px 2px 0 0; background: #8fd0ff; }
+.g-cursor { position: absolute; top: -4px; bottom: -6px; width: 2px; margin-inline-start: -1px; background: #fff; opacity: 0; pointer-events: none; }
+.g-cursor.on { opacity: 1; }
+.g-cursor::after { content: ''; position: absolute; bottom: -5px; left: -4px; width: 10px; height: 10px; border-radius: 50%; background: #fff; }
+.g-tip { position: absolute; bottom: calc(100% + 4px); left: 50%; transform: translateX(-50%); white-space: nowrap; background: #fff; color: #0e3d7e; font-size: .8rem; font-weight: 700; padding: 3px 8px; border-radius: 8px; }
+.g-tip.end { left: -6px; transform: none; } .g-tip.start { left: auto; right: -6px; transform: none; }
+.g-axis { position: relative; height: 18px; margin: 4px 6px 0; font-size: .75rem; color: rgba(255,255,255,.8); }
+.g-axis span { position: absolute; transform: translateX(50%); white-space: nowrap; }
+.g-axis .g-now { left: 0; transform: none; font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { .g-water, .g-mark { transition: none; } }
+.nw { white-space: nowrap; }
