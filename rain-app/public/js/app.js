@@ -1,5 +1,5 @@
 // גשם בקיבוץ מגן — ממשק המשתמש
-import { buildModel, summary, facts, trend, seasonCategory, normalSeries, dailyStats, BUCKETS, idxOfDate, SEASON_MONTHS, RAIN_MONTHS, MONTH_NAMES, MONTH_SHORT, MSTART, monthEndIdx, idxToMonthDay, SIGNIFICANT_MM, seasonOf } from './model.js?v=19';
+import { buildModel, summary, facts, trend, seasonCategory, normalSeries, dailyStats, BUCKETS, idxOfDate, SEASON_MONTHS, RAIN_MONTHS, MONTH_NAMES, MONTH_SHORT, MSTART, monthEndIdx, idxToMonthDay, SIGNIFICANT_MM, seasonOf } from './model.js?v=20';
 
 const $ = (id) => document.getElementById(id);
 const state = { M: null, me: { role: null }, charts: {}, tab: 'home', compareYear: null, showLast: null, showNormal: false, rendered: new Set() };
@@ -118,7 +118,7 @@ function renderTab(tab) {
 const PHOTOS = [
   { f: 'kindergarten-2013', d: '2013-12-12', credit: 'נדב רוט', alt: 'חצר גן הילדים מוצפת מים' },
   { f: 'barn-1995', d: '1995-01-01', yearOnly: true, alt: 'מים מתחת לסככה החקלאית' },
-  { f: 'rainbow-2022', d: '2022-12-06', alt: 'קשת בענן מעל שלולית גדולה' },
+  { f: 'rainbow-2022', d: '2022-12-06', credit: 'רועי גרוס', alt: 'קשת בענן מעל שלולית גדולה' },
   { f: 'flood-2013', d: '2013-12-12', credit: 'נדב רוט', alt: 'מים בין העצים והכלים החקלאיים' },
   { f: 'yard-1964', d: '1964-01-01', yearOnly: true, alt: 'החצר המשקית מוצפת, 1964' },
   { f: 'pond-2013', d: '2013-12-12', credit: 'נדב רוט', alt: 'אגם מים ליד הבתים' },
