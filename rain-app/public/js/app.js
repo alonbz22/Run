@@ -1,5 +1,5 @@
 // גשם בקיבוץ מגן — ממשק המשתמש
-import { buildModel, summary, facts, trend, seasonCategory, normalSeries, dailyStats, BUCKETS, idxOfDate, SEASON_MONTHS, RAIN_MONTHS, MONTH_NAMES, MONTH_SHORT, MSTART, monthEndIdx, idxToMonthDay, SIGNIFICANT_MM, seasonOf } from './model.js?v=20';
+import { buildModel, summary, facts, trend, seasonCategory, normalSeries, dailyStats, BUCKETS, idxOfDate, SEASON_MONTHS, RAIN_MONTHS, MONTH_NAMES, MONTH_SHORT, MSTART, monthEndIdx, idxToMonthDay, SIGNIFICANT_MM, seasonOf } from './model.js?v=21';
 
 const $ = (id) => document.getElementById(id);
 const state = { M: null, me: { role: null }, charts: {}, tab: 'home', compareYear: null, showLast: null, showNormal: false, rendered: new Set() };
@@ -139,6 +139,12 @@ const PHOTOS = [
   { f: 'mud-2013', d: '2013-12-12', credit: 'נדב רוט', alt: 'מים ובוץ בין העצים' },
   { f: 'roof-2013', d: '2013-12-12', credit: 'נדב רוט', alt: 'מפנים עץ שנפל על גג רעפים' },
   { f: 'dusk-2013', d: '2013-12-12', credit: 'נדב רוט', alt: 'שטח מוצף תחת שמיים אפורים' },
+  { f: 'orchard-2013', d: '2013-12-12', credit: 'נדב רוט', alt: 'מים בין שורות הפרדס' },
+  { f: 'gardenpond-2013', d: '2013-12-12', credit: 'נדב רוט', alt: 'שלולית גדולה ליד הגינה' },
+  { f: 'vegbeds-2013', d: '2013-12-12', credit: 'נדב רוט', alt: 'ערוגות ומים ליד הפרדס' },
+  { f: 'path-2021', d: '2021-02-18', credit: 'אהוד רייכמן', alt: 'שביל מוצף בין הבתים' },
+  { f: 'building-2021', d: '2021-02-18', credit: 'אהוד רייכמן', alt: 'מבנה משתקף בשלולית' },
+  { f: 'puddle-2023', d: '2023-05-19', credit: 'רועי גרוס', alt: 'שמיים משתקפים בשלולית' },
 ];
 const photoById = (f) => PHOTOS.find((p) => p.f === f);
 function photoCaption(p, extra = '') {
