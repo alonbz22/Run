@@ -1,5 +1,5 @@
 // גשם בקיבוץ מגן — ממשק המשתמש
-import { buildModel, summary, facts, trend, seasonCategory, normalSeries, dailyStats, BUCKETS, idxOfDate, SEASON_MONTHS, RAIN_MONTHS, MONTH_NAMES, MONTH_SHORT, MSTART, monthEndIdx, idxToMonthDay, SIGNIFICANT_MM, seasonOf } from './model.js?v=15';
+import { buildModel, summary, facts, trend, seasonCategory, normalSeries, dailyStats, BUCKETS, idxOfDate, SEASON_MONTHS, RAIN_MONTHS, MONTH_NAMES, MONTH_SHORT, MSTART, monthEndIdx, idxToMonthDay, SIGNIFICANT_MM, seasonOf } from './model.js?v=16';
 
 const $ = (id) => document.getElementById(id);
 const state = { M: null, me: { role: null }, charts: {}, tab: 'home', compareYear: null, showLast: null, showNormal: false, rendered: new Set() };
@@ -300,9 +300,9 @@ function renderCum() {
   const SHORT = { cur: 'העונה', avg: 'ממוצע', last: 'שנה שעברה' };
   const avgC = css('--s-avg');
   const ds = [];
-  // טווח רגיל (אחוזון 25 עד 75) — שני קווים שקופים והשטח ביניהם
+  // טווח (אחוזון 25 עד 75) — שני קווים שקופים והשטח ביניהם
   ds.push({ key: 'p25', label: 'p25', data: cut(M.p25Cum), borderWidth: 0, backgroundColor: 'transparent', fill: false, order: 9, band: true });
-  ds.push({ key: 'p75', label: 'טווח רגיל', data: cut(M.p75Cum), borderWidth: 0, backgroundColor: hexAlpha(avgC, 0.2), fill: '-1', order: 9, band: true });
+  ds.push({ key: 'p75', label: 'הטווח בשנים הקודמות', data: cut(M.p75Cum), borderWidth: 0, backgroundColor: hexAlpha(avgC, 0.2), fill: '-1', order: 9, band: true });
   ds.push({ key: 'cur', label: `העונה הנוכחית: ${hebT(M.current)}`, data: cut(M.current.cum), borderColor: css('--s-current'), backgroundColor: css('--s-current'), borderWidth: 3.5, order: 0 });
   ds.push({ key: 'avg', label: avgName(), data: cut(M.avgCum), borderColor: avgC, backgroundColor: avgC, borderWidth: 2, borderDash: [6, 4], order: 3 });
   if (prev) ds.push({ key: 'last', label: `שנה שעברה: ${hebT(prev)}`, data: cut(prev.cum), borderColor: css('--s-last'), backgroundColor: css('--s-last'), borderWidth: 2, hidden: !state.showLast, order: 1 });
@@ -363,7 +363,7 @@ function renderCum() {
           callbacks: {
             title: (items) => idxDate(items[0].dataIndex),
             label: (i) => ` ${narrow() ? SHORT[i.dataset.key] || i.dataset.label : i.dataset.label}: ${fmt(i.raw)} ${mmU}`,
-            afterBody: (items) => { if (narrow()) return ''; const k = items[0]?.dataIndex; return k == null ? '' : `הטווח הרגיל בשנים הקודמות: ${fmt0(M.p25Cum[k])} עד ${fmt0(M.p75Cum[k])} ${mmU}`; },
+            afterBody: (items) => { if (narrow()) return ''; const k = items[0]?.dataIndex; return k == null ? '' : `הטווח בשנים הקודמות: ${fmt0(M.p25Cum[k])} עד ${fmt0(M.p75Cum[k])} ${mmU}`; },
           } },
       },
     },
@@ -380,9 +380,9 @@ function renderCum() {
     state.charts.cum.update();
   });
   const fd = M.seasons.find((s) => s.daily);
-  $('cumNote').textContent = `הממוצע והטווח הרגיל מחושבים מ-${M.complete.length} עונות, מ-${M.complete[0].y} ועד העונה שעברה. בעונות שלפני ${fd ? fd.years : ''} יש רק סיכום לכל חודש, ולכן הקו שלהן בתוך החודש משוער.`;
+  $('cumNote').textContent = `הממוצע והטווח מחושבים מ-${M.complete.length} עונות, מ-${M.complete[0].y} ועד העונה שעברה. בעונות שלפני ${fd ? fd.years : ''} יש רק סיכום לכל חודש, ולכן הקו שלהן בתוך החודש משוער.`;
   const p75 = M.p75Cum[M.todayIdx], p25 = M.p25Cum[M.todayIdx];
-  const where = S.total > p75 ? 'מעל הטווח הרגיל, כלומר עונה גשומה במיוחד עד עכשיו' : S.total < p25 ? 'מתחת לטווח הרגיל, כלומר עונה שחונה עד עכשיו' : 'בתוך הטווח הרגיל, כלומר עונה רגילה עד עכשיו';
+  const where = S.total > p75 ? 'מעל הטווח, כלומר עונה גשומה במיוחד עד עכשיו' : S.total < p25 ? 'מתחת לטווח, כלומר עונה שחונה עד עכשיו' : 'בתוך הטווח, כלומר עונה רגילה עד עכשיו';
   $('cumBottom').innerHTML = `עד היום הצטברו בעונה הנוכחית ${fmt(S.total)} ${mmU}, ובממוצע של השנים הקודמות הצטברו עד התאריך הזה ${fmt0(S.avgToDate)} ${mmU}. הקו הכחול נמצא ${where}.`;
 }
 
@@ -503,7 +503,7 @@ function renderFacts() {
         <span class="tb"><i style="width:${(100 * M.avgMonth[m]) / maxAvg}%;background:${css('--s-current')}"></i></span>
         <span class="ts">הכי הרבה: <b>${fmt(top.mm[m])} ${mmU}</b> ב-${yr(top, m)}</span></div>`;
     }).join('');
-    cards.push(card('📆', 'כמה גשם יורד בכל חודש', '', `<p class="est" style="margin-top:0">המספר ליד כל חודש הוא הממוצע. מתחת: השנה שבה נמדד הכי הרבה גשם באותו חודש.</p>${rows}`));
+    cards.push(card('📆', 'כמה גשם יורד בכל חודש', '', `<p class="est" style="margin-top:0">המספר ליד כל חודש הוא הממוצע לאורך השנים (מאז ${M.complete[0].y}). מתחת: השנה שבה נמדד הכי הרבה גשם באותו חודש.</p>${rows}`));
   }
 
   // 2. היום הגשום ביותר
