@@ -1,5 +1,5 @@
 // גשם בקיבוץ מגן — ממשק המשתמש
-import { buildModel, summary, facts, trend, seasonCategory, normalSeries, dailyStats, BUCKETS, idxOfDate, SEASON_MONTHS, RAIN_MONTHS, MONTH_NAMES, MONTH_SHORT, MSTART, monthEndIdx, idxToMonthDay, SIGNIFICANT_MM, seasonOf } from './model.js?v=27';
+import { buildModel, summary, facts, trend, seasonCategory, normalSeries, dailyStats, BUCKETS, idxOfDate, SEASON_MONTHS, RAIN_MONTHS, MONTH_NAMES, MONTH_SHORT, MSTART, monthEndIdx, idxToMonthDay, SIGNIFICANT_MM, seasonOf } from './model.js?v=28';
 
 const $ = (id) => document.getElementById(id);
 const state = { M: null, me: { role: null }, charts: {}, tab: 'home', compareYear: null, showLast: null, showNormal: false, rendered: new Set() };
@@ -242,14 +242,14 @@ function renderGauge(S, verdict, vcls) {
         <div class="g-glass">
           <div class="g-water" style="height:${pct(S.total)}"></div>
           <div class="g-mark full" style="bottom:${pct(M.avgTotal)}"><span>${fmt0(M.avgTotal)}<small>עונה שלמה</small></span></div>
-          <div class="g-mark avg" style="bottom:${pct(S.avgToDate)}"><span><b>${fmt0(S.avgToDate)}</b><small>בממוצע עד</small><small>${fDate(M.today, false)}</small></span></div>
+          <div class="g-mark avg" style="bottom:${pct(S.avgToDate)}"><span><b>${fmt0(S.avgToDate)}</b><small>ממוצע לאורך</small><small>השנים עד</small><small>${fDate(M.today, false)}</small></span></div>
         </div>
       </div>
       <div class="g-main">
         <span class="k-label">סך הגשם בעונה הנוכחית</span>
         <span class="k-value">${fmt(S.total)}<small>${mmU}</small></span>
         ${verdict ? `<span class="k-verdict ${vcls}">${verdict}</span>` : ''}
-        <span class="k-sub">${Math.abs(S.diffToDate) < SMALL ? `כמעט כמו הממוצע עד ${fDate(M.today, false)}` : `${fmt0(Math.abs(S.diffToDate))} ${mmU} ${S.diffToDate > 0 ? 'יותר' : 'פחות'} מהממוצע עד ${fDate(M.today, false)}`}</span>
+        <span class="k-sub">${Math.abs(S.diffToDate) < SMALL ? `כמעט כמו הממוצע לאורך השנים עד ${fDate(M.today, false)}` : `${fmt0(Math.abs(S.diffToDate))} ${mmU} ${S.diffToDate > 0 ? 'יותר' : 'פחות'} מהממוצע לאורך השנים עד ${fDate(M.today, false)}`}</span>
         <span class="k-sub">כבר ירדו ${fmt0(S.pctOfSeason)}% מהגשם של עונה ממוצעת שלמה</span>
       </div>
     </div>`;
