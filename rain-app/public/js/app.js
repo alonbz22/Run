@@ -1,5 +1,5 @@
 // גשם בקיבוץ מגן — ממשק המשתמש
-import { buildModel, summary, facts, trend, seasonCategory, normalSeries, dailyStats, BUCKETS, idxOfDate, SEASON_MONTHS, RAIN_MONTHS, MONTH_NAMES, MONTH_SHORT, MSTART, monthEndIdx, idxToMonthDay, SIGNIFICANT_MM, seasonOf } from './model.js?v=8';
+import { buildModel, summary, facts, trend, seasonCategory, normalSeries, dailyStats, BUCKETS, idxOfDate, SEASON_MONTHS, RAIN_MONTHS, MONTH_NAMES, MONTH_SHORT, MSTART, monthEndIdx, idxToMonthDay, SIGNIFICANT_MM, seasonOf } from './model.js?v=9';
 
 const $ = (id) => document.getElementById(id);
 const state = { M: null, me: { role: null }, charts: {}, tab: 'home', compareYear: null, showLast: null, showNormal: false, rendered: new Set() };
@@ -249,7 +249,7 @@ function chartBase() {
 const tooltipBase = () => ({ rtl: true, textDirection: 'rtl', backgroundColor: css('--surface-2') || css('--surface'), titleColor: css('--ink'), bodyColor: css('--ink'), borderColor: css('--ink-2'), borderWidth: 1, padding: 10, boxPadding: 4, usePointStyle: true, titleFont: { size: 14 }, bodyFont: { size: 13 } });
 const legendBase = () => ({ rtl: true, textDirection: 'rtl', position: 'top', align: 'start', labels: { usePointStyle: true, pointStyle: 'line', boxWidth: 18, padding: 12 } });
 const idxDate = (i) => { const { m, d } = idxToMonthDay(i); return `${d} ב${MONTH_NAMES[m]}`; };
-const avgName = () => `ממוצע מאז ${state.M.complete[0]?.y ?? ''}`;
+const avgName = () => `ממוצע השנים הקודמות (מאז ${state.M.complete[0]?.y ?? ''})`;
 
 // ---------------------------------------------------------------- cumulative chart
 function renderCum() {
@@ -269,7 +269,7 @@ function renderCum() {
   const driest = [...M.complete].sort((a, b) => a.total - b.total)[0];
   const check = '<svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg>';
   $('cumControls').innerHTML = `
-    ${prev ? `<button class="chip" type="button" id="tLast" aria-pressed="${state.showLast}">${check}<span class="sw" style="background:${css('--s-last')}"></span>שנה שעברה: ${heb(prev)}</button>` : ''}
+    ${prev ? `<button class="chip" type="button" id="tLast" aria-pressed="${state.showLast}">${check}<span class="sw" style="background:${css('--s-last')}"></span>שנה שעברה: ${esc(hebT(prev))}</button>` : ''}
     <label class="chip"><span class="sw" style="background:${css('--s-compare')}"></span><select id="cmpSel" aria-label="שנה להשוואה">
       <option value="">השוואה לשנה אחרת…</option>
       <option value="${wettest.y}">הגשומה ביותר: ${esc(hebT(wettest))}</option>
@@ -307,7 +307,7 @@ function renderCum() {
       const labs = [];
       const curV = M.current.cum[M.todayIdx], avgV = M.avgCum[M.todayIdx];
       if (curV != null) labs.push({ v: curV, t: `העונה הנוכחית: ${fmt0(curV)} מ"מ`, c: css('--s-current') });
-      labs.push({ v: avgV, t: `ממוצע: ${fmt0(avgV)} מ"מ`, c: css('--ink-2') });
+      labs.push({ v: avgV, t: `ממוצע השנים הקודמות: ${fmt0(avgV)} מ"מ`, c: css('--ink-2') });
       labs.sort((a, b) => b.v - a.v);
       let lastY = -Infinity;
       ctx.font = `700 13px ${css('--font')}`; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
@@ -342,7 +342,7 @@ function renderCum() {
           callbacks: {
             title: (items) => idxDate(items[0].dataIndex),
             label: (i) => ` ${i.dataset.label}: ${fmt(i.raw)} ${mmU}`,
-            afterBody: (items) => { const k = items[0]?.dataIndex; return k == null ? '' : `טווח רגיל לתאריך: ${fmt0(M.p25Cum[k])} עד ${fmt0(M.p75Cum[k])} ${mmU}`; },
+            afterBody: (items) => { const k = items[0]?.dataIndex; return k == null ? '' : `הטווח הרגיל בשנים הקודמות: ${fmt0(M.p25Cum[k])} עד ${fmt0(M.p75Cum[k])} ${mmU}`; },
           } },
       },
     },
@@ -361,7 +361,7 @@ function renderCum() {
   $('cumNote').textContent = `הממוצע והטווח הרגיל מחושבים מ-${M.complete.length} עונות, מ-${M.complete[0].y} ועד העונה שעברה. בעונות שלפני ${fd ? fd.years : ''} יש רק סיכום לכל חודש, ולכן הקו שלהן בתוך החודש משוער.`;
   const p75 = M.p75Cum[M.todayIdx], p25 = M.p25Cum[M.todayIdx];
   const where = S.total > p75 ? 'מעל הטווח הרגיל, כלומר עונה גשומה במיוחד עד עכשיו' : S.total < p25 ? 'מתחת לטווח הרגיל, כלומר עונה שחונה עד עכשיו' : 'בתוך הטווח הרגיל, כלומר עונה רגילה עד עכשיו';
-  $('cumBottom').innerHTML = `עד היום הצטברו בעונה הנוכחית ${fmt(S.total)} ${mmU}, ובממוצע מצטברים עד התאריך הזה ${fmt0(S.avgToDate)} ${mmU}. הקו הכחול נמצא ${where}.`;
+  $('cumBottom').innerHTML = `עד היום הצטברו בעונה הנוכחית ${fmt(S.total)} ${mmU}, ובממוצע של השנים הקודמות הצטברו עד התאריך הזה ${fmt0(S.avgToDate)} ${mmU}. הקו הכחול נמצא ${where}.`;
 }
 
 // ---------------------------------------------------------------- month chart
