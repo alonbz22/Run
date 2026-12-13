@@ -1,5 +1,5 @@
 // גשם בקיבוץ מגן — ממשק המשתמש
-import { buildModel, summary, facts, trend, seasonCategory, normalSeries, dailyStats, BUCKETS, idxOfDate, SEASON_MONTHS, RAIN_MONTHS, MONTH_NAMES, MONTH_SHORT, MSTART, monthEndIdx, idxToMonthDay, SIGNIFICANT_MM, seasonOf } from './model.js?v=28';
+import { buildModel, summary, facts, trend, seasonCategory, normalSeries, dailyStats, BUCKETS, idxOfDate, SEASON_MONTHS, RAIN_MONTHS, MONTH_NAMES, MONTH_SHORT, MSTART, monthEndIdx, idxToMonthDay, SIGNIFICANT_MM, seasonOf } from './model.js?v=29';
 
 const $ = (id) => document.getElementById(id);
 const state = { M: null, me: { role: null }, charts: {}, tab: 'home', compareYear: null, showLast: null, showNormal: false, rendered: new Set() };
@@ -162,14 +162,9 @@ function openPhoto(f) {
   $('photoDialog').showModal();
 }
 function renderPhotos() {
-  // תמונה מתחלפת בכל ביקור בתחתית המסך הראשי
-  // קודם בוחרים יום צילום ואז תמונה ממנו, כדי שהתמונות מ-12.12.2013 לא ישלטו בעמוד הראשי
-  const days = [...new Set(PHOTOS.map((x) => x.d))];
-  const day = days[Math.floor(Math.random() * days.length)];
-  const same = PHOTOS.filter((x) => x.d === day);
-  const p = same[Math.floor(Math.random() * same.length)];
-  $('homePhoto').innerHTML = `<p class="photo-kicker">מאלבום הגשם של מגן</p>${photoHTML(p)}<button type="button" class="linkbtn" data-goto="facts">לכל התמונות</button>`;
-  $('gallery').innerHTML = PHOTOS.map((x) => `<figure>${photoHTML(x)}</figure>`).join('');
+  // תמונות שמשולבות בטקסט במקום אחר לא חוזרות באלבום
+  const inline = new Set(['yard-1964', 'barn-1995', 'kindergarten-2013']);
+  $('gallery').innerHTML = PHOTOS.filter((x) => !inline.has(x.f)).map((x) => `<figure>${photoHTML(x)}</figure>`).join('');
   const dec = photoById('yard-1964');
   $('decPhoto').innerHTML = photoHTML(dec);
 }
