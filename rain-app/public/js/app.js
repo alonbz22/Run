@@ -1,5 +1,5 @@
 // גשם בקיבוץ מגן — ממשק המשתמש
-import { buildModel, summary, facts, trend, seasonCategory, normalSeries, dailyStats, BUCKETS, idxOfDate, SEASON_MONTHS, RAIN_MONTHS, MONTH_NAMES, MONTH_SHORT, MSTART, monthEndIdx, idxToMonthDay, SIGNIFICANT_MM, seasonOf } from './model.js?v=16';
+import { buildModel, summary, facts, trend, seasonCategory, normalSeries, dailyStats, BUCKETS, idxOfDate, SEASON_MONTHS, RAIN_MONTHS, MONTH_NAMES, MONTH_SHORT, MSTART, monthEndIdx, idxToMonthDay, SIGNIFICANT_MM, seasonOf } from './model.js?v=17';
 
 const $ = (id) => document.getElementById(id);
 const state = { M: null, me: { role: null }, charts: {}, tab: 'home', compareYear: null, showLast: null, showNormal: false, rendered: new Set() };
@@ -169,7 +169,7 @@ function renderAbout() {
       <li><b>מ-${first.y} יש סיכום לכל חודש</b> (כמה גשם ירד וכמה ימי גשם היו). לכן ההשוואות לפי עונה וחודש (ממוצע, שיאים, עשורים) מתחילות ב-${first.y}.</li>
       <li><b>מעונת <bdi>${D0?.years}</bdi> יש מדידה לכל יום.</b> לפני כן נשמר רק הסיכום החודשי. לכן כל מה שנוגע לימים בודדים (היום הגשום ביותר, לוח הגשם, רצף ימים יבשים, מה ירד בתאריך מסוים) מתחיל רק ב-<bdi>${D0?.years}</bdi>.</li>
       <li><b>הממוצע</b> מחושב מכל ${M.complete.length} העונות שהסתיימו, מ-<bdi>${first.years}</bdi> ועד <bdi>${last.years}</bdi>, כולל השנים האחרונות. העונות ${M.seasons.filter((x) => x.incomplete).map((x) => `<bdi>${x.years}</bdi>`).join(' ו-')} לא נכללות, כי חסרים בהן חודשי חורף.</li>
-      <li><b>עונת גשם</b> מתחילה ב-1 בספטמבר ונגמרת ב-31 באוגוסט, ולכן היא נקראת בשם של שתי שנים (למשל <bdi>${M.current.years}</bdi>).</li>
+      <li><b>עונת גשם</b> מתחילה ב-1 בספטמבר ונגמרת ב-31 באוגוסט, ולכן היא נקראת בשם של שנתיים (למשל <bdi>${M.current.years}</bdi>).</li>
     </ul>`;
 }
 
