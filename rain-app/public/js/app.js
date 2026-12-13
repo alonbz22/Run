@@ -1,5 +1,5 @@
 // גשם בקיבוץ מגן — ממשק המשתמש
-import { buildModel, summary, facts, trend, seasonCategory, normalSeries, dailyStats, BUCKETS, idxOfDate, SEASON_MONTHS, RAIN_MONTHS, MONTH_NAMES, MONTH_SHORT, MSTART, monthEndIdx, idxToMonthDay, SIGNIFICANT_MM, seasonOf } from './model.js?v=11';
+import { buildModel, summary, facts, trend, seasonCategory, normalSeries, dailyStats, BUCKETS, idxOfDate, SEASON_MONTHS, RAIN_MONTHS, MONTH_NAMES, MONTH_SHORT, MSTART, monthEndIdx, idxToMonthDay, SIGNIFICANT_MM, seasonOf } from './model.js?v=12';
 
 const $ = (id) => document.getElementById(id);
 const state = { M: null, me: { role: null }, charts: {}, tab: 'home', compareYear: null, showLast: null, showNormal: false, rendered: new Set() };
@@ -62,10 +62,14 @@ async function loadData() {
   if (state.wantEdit && state.me.role === 'editor') { state.wantEdit = false; selectTab('edit'); }
 }
 
+const MUDAD = /(^|[?&#])mudad\b/.test(location.search.slice(1) + '#' + location.hash.slice(1));
+
 function renderAuth() {
   const editor = state.me.role === 'editor';
   $('editTabBtn').hidden = !editor;
-  $('loginBtn').hidden = editor;
+  // The login link is shown only to the rain-gauge reader, who opens the app with ?mudad in the address.
+  $('loginBtn').hidden = editor || !MUDAD;
+  if (MUDAD && !editor && !state.askedLogin) { state.askedLogin = true; $('loginErr').textContent = ''; $('loginDialog').showModal(); }
   $('logoutBtn').hidden = !editor;
   $('who').hidden = !editor;
   $('who').textContent = editor ? `מודד: ${state.me.user}` : '';
