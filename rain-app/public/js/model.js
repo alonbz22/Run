@@ -207,7 +207,7 @@ export function facts(M) {
 
   // השוואה לאותו תאריך בשנה שעברה
   const prev = M.byYear.get(M.cur - 1);
-  if (prev) out.lastYear = { label: prev.label, y: prev.y, toDate: prev.cum[t], total: prev.total, estimated: !prev.daily, now: c.total };
+  if (prev) out.lastYear = { label: prev.label, years: prev.years, y: prev.y, toDate: prev.cum[t], total: prev.total, estimated: !prev.daily, now: c.total };
 
   // דירוג העונה עד היום בין כל השנים (לפי מצטבר לאותו יום — משוער לשנים עם נתונים חודשיים)
   const vals = M.complete.map((s) => ({ s, v: s.cum[t] }));
