@@ -1,5 +1,5 @@
 // גשם בקיבוץ מגן — ממשק המשתמש
-import { buildModel, summary, facts, trend, seasonCategory, normalSeries, dailyStats, BUCKETS, idxOfDate, SEASON_MONTHS, RAIN_MONTHS, MONTH_NAMES, MONTH_SHORT, MSTART, monthEndIdx, idxToMonthDay, SIGNIFICANT_MM, seasonOf } from './model.js?v=4';
+import { buildModel, summary, facts, trend, seasonCategory, normalSeries, dailyStats, BUCKETS, idxOfDate, SEASON_MONTHS, RAIN_MONTHS, MONTH_NAMES, MONTH_SHORT, MSTART, monthEndIdx, idxToMonthDay, SIGNIFICANT_MM, seasonOf } from './model.js?v=5';
 
 const $ = (id) => document.getElementById(id);
 const state = { M: null, me: { role: null }, charts: {}, tab: 'home', compareYear: null, showLast: null, showNormal: false, rendered: new Set() };
@@ -358,7 +358,7 @@ function renderCum() {
   $('cumNote').textContent = `הממוצע והטווח הרגיל מחושבים מ-${M.complete.length} עונות, מ-${M.complete[0].y} ועד העונה שעברה. בעונות שלפני ${fd ? fd.years : ''} יש רק סיכום לכל חודש, ולכן הקו שלהן בתוך החודש משוער.`;
   const p75 = M.p75Cum[M.todayIdx], p25 = M.p25Cum[M.todayIdx];
   const where = S.total > p75 ? 'מעל הטווח הרגיל, כלומר עונה גשומה במיוחד עד עכשיו' : S.total < p25 ? 'מתחת לטווח הרגיל, כלומר עונה שחונה עד עכשיו' : 'בתוך הטווח הרגיל, כלומר עונה רגילה עד עכשיו';
-  $('cumBottom').innerHTML = `<b>השורה התחתונה:</b> עד היום הצטברו בעונה הנוכחית ${fmt(S.total)} ${mmU}, ובממוצע מצטברים עד התאריך הזה ${fmt0(S.avgToDate)} ${mmU}. הקו הכחול נמצא ${where}.`;
+  $('cumBottom').innerHTML = `עד היום הצטברו בעונה הנוכחית ${fmt(S.total)} ${mmU}, ובממוצע מצטברים עד התאריך הזה ${fmt0(S.avgToDate)} ${mmU}. הקו הכחול נמצא ${where}.`;
 }
 
 // ---------------------------------------------------------------- month chart
@@ -380,7 +380,7 @@ function renderMonthChart() {
   const above = wetMonths.filter((m) => c.mm[m] > M.avgMonth[m]);
   const cmTxt = c.mm[cm] >= M.avgMonth[cm] ? `ב${MONTH_NAMES[cm]} ירדו כבר ${fmt(c.mm[cm])} ${mmU}, יותר מהממוצע לחודש שלם (${fmt0(M.avgMonth[cm])} ${mmU}), למרות שהחודש עוד לא נגמר.` : `ב${MONTH_NAMES[cm]} ירדו עד עכשיו ${fmt(c.mm[cm])} ${mmU}. בממוצע יורדים בחודש הזה ${fmt0(M.avgMonth[cm])} ${mmU}, והחודש עוד לא נגמר.`;
   const wettestM = [...RAIN_MONTHS].sort((a, b) => M.avgMonth[b] - M.avgMonth[a])[0];
-  $('monthBottom').innerHTML = `<b>השורה התחתונה:</b> ${cmTxt} ${wetMonths.length ? `מבין החודשים שכבר עברו, ${above.length ? above.map((m) => MONTH_NAMES[m]).join(' ו') + (above.length > 1 ? ' היו גשומים מהממוצע' : ' היה גשום מהממוצע') : 'אף אחד לא היה גשום מהממוצע'}.` : ''} החודש הגשום ביותר בדרך כלל הוא ${MONTH_NAMES[wettestM]}.`;
+  $('monthBottom').innerHTML = `${cmTxt} ${wetMonths.length ? `מבין החודשים שכבר עברו, ${above.length ? above.map((m) => MONTH_NAMES[m]).join(' ו') + (above.length > 1 ? ' היו גשומים מהממוצע' : ' היה גשום מהממוצע') : 'אף אחד לא היה גשום מהממוצע'}.` : ''} החודש הגשום ביותר בדרך כלל הוא ${MONTH_NAMES[wettestM]}.`;
   $('monthChart').setAttribute('aria-label', `השוואת חודשים: ב${MONTH_NAMES[cm]} ירדו עד עכשיו ${fmt(c.mm[cm])} מ"מ, הממוצע לחודש ${fmt(M.avgMonth[cm])} מ"מ`);
   state.charts.month = new C($('monthChart'), {
     type: 'bar',
@@ -398,7 +398,7 @@ function renderMonthChart() {
 }
 
 // ---------------------------------------------------------------- seasons (bars)
-const BL = (t) => `<b>השורה התחתונה:</b> ${t}`;
+const BL = (t) => t;
 const decLabel = (d, M) => (d + 9 >= M.cur ? `${d} עד היום` : `${d} עד ${d + 9}`);
 function seasonRow(M, s, max, sub = '') {
   const v = s.total, avg = M.avgTotal;
@@ -480,64 +480,12 @@ function renderFacts() {
       <figure class="inline-photo">${photoHTML(photoById('kindergarten-2013'), 'יום אחרי היום הגשום ביותר שנמדד')}</figure>`));
   }
 
-  // 3. התאריך של היום בשנים קודמות
+  // 5. ההפסקה הארוכה ביותר בגשמים
   if (D) {
-    const o = D.onThisDay;
-    const bottom = o.rainy.length ? `ב-${o.rainy.length} מתוך ${o.n} השנים האחרונות ירד גשם ב-${fDate(M.today, false)}. בשבוע שאחרי התאריך הזה יורדים בממוצע ${fmt(D.nextWeekAvg)} ${mmU}.` : `בתאריך הזה לא ירד גשם באף אחת מ-${o.n} השנים האחרונות. בשבוע שאחרי יורדים בממוצע ${fmt(D.nextWeekAvg)} ${mmU}.`;
-    cards.push(card('🗓️', `היום, ${fDate(M.today, false)}: מה קרה בתאריך הזה בשנים קודמות`, bottom, `
-      <div class="vs">
-        <div><div class="t">שנים שבהן ירד גשם ב-${fDate(M.today, false)}</div><div class="big">${o.rainy.length}<small> מתוך ${o.n}</small></div>${o.max.mm > 0 ? `<div class="s">הכי הרבה: ${fmt(o.max.mm)} ${mmU} ב-${o.max.y}</div>` : ''}</div>
-        <div><div class="t">בשבוע שאחרי התאריך הזה</div><div class="big">${fmt(D.nextWeekAvg)}<small> ${mmU}</small></div><div class="s">בממוצע. ירד גשם ב-${D.nextWeekRainyYears} מתוך ${D.n} שנים</div></div>
-      </div>
-      ${o.rainy.length ? `<p>${o.rainy.map((h) => `${h.y}: ${fmt(h.mm)} ${mmU}`).join(' · ')}</p>` : ''}
-      <p class="est">לפי המדידות היומיות מעונת <bdi>${D.from.years}</bdi></p>`));
+    const g = D.recordGap;
+    cards.push(card('☀️', 'ההפסקה הארוכה ביותר בגשמים', `${g.gap.len} ימים בלי טיפת גשם באמצע החורף, בעונת ${esc(g.s.label)} (<bdi>${g.s.years}</bdi>): מ-${fDate(g.gap.from, false)} ועד ${fDate(g.gap.to)}.`,
+      `<p class="est">לפי המדידות היומיות מעונת <bdi>${D.from.years}</bdi>. נספרו רק הפסקות בין נובמבר למרץ.</p>`));
   }
-
-  // 4. מתי הגשם "נפתח" — 20 מ"מ מצטברים
-  const sig = F.significant;
-  const distMonths = [9, 10, 11, 12, 1, 2];
-  const pctOf = (k) => (sig.n ? (100 * (sig.dist[k] || 0)) / sig.n : 0);
-  const laterPct = sig.n ? Math.max(0, 100 - distMonths.reduce((a, m) => a + pctOf(m), 0)) : 0;
-  const cols = distMonths.map((m) => ({ k: m, name: MONTH_SHORT[m], p: pctOf(m) })).concat([{ k: 'later', name: 'מאוחר', p: laterPct }]);
-  const maxP = Math.max(...cols.map((x) => x.p), 1);
-  let sigBottom;
-  if (sig.date && D?.avgSig) {
-    const dd = idxOfDate(sig.date) - D.avgSig.idx;
-    sigBottom = `בעונה הנוכחית הגשם "נפתח" ב-${fDate(sig.date, false)}, ${Math.abs(dd) <= 5 ? 'בערך בזמן הרגיל' : dd < 0 ? `כ-${-dd} ימים מוקדם מהרגיל` : `כ-${dd} ימים מאוחר מהרגיל`} (בדרך כלל זה קורה בסביבות ${D.avgSig.d} ב${MONTH_NAMES[D.avgSig.m]}).`;
-  } else if (sig.date) sigBottom = `בעונה הנוכחית הגשם "נפתח" ב-${fDate(sig.date, false)}.`;
-  else sigBottom = `בעונה הנוכחית עוד לא הצטברו ${SIGNIFICANT_MM} ${mmU}.${D?.avgSig ? ` בדרך כלל זה קורה בסביבות ${D.avgSig.d} ב${MONTH_NAMES[D.avgSig.m]}.` : ''}`;
-  cards.push(card('🌱', 'מתי עונת הגשמים נפתחת באמת?', sigBottom, `
-    <p>טפטופים ראשונים לא משנים הרבה. כשמצטברים <b>${SIGNIFICANT_MM} ${mmU}</b> האדמה כבר רטובה מספיק כדי שהצמחייה תתעורר והשטחים יתחילו להוריק, ולכן זה נחשב לפתיחה האמיתית של העונה.</p>
-    <div class="vs">
-      <div><div class="t">${SIGNIFICANT_MM} ${mmU} הצטברו בעונה הנוכחית ב-</div><div class="big">${sig.date ? fDate(sig.date, false) : 'עוד לא'}</div></div>
-      <div><div class="t">הטפטוף הראשון בעונה הנוכחית</div><div class="big">${sig.firstRain ? fDate(sig.firstRain.date, false) : '—'}</div>${sig.firstRain ? `<div class="s">${fmt(sig.firstRain.mm)} ${mmU}</div>` : ''}</div>
-    </div>
-    <p style="margin-top:12px"><b>באיזה חודש זה קרה בשנים קודמות?</b></p>
-    <div class="dist" role="img" aria-label="התפלגות החודש שבו הצטברו ${SIGNIFICANT_MM} מ״מ">
-      ${cols.map((x) => `<div class="col ${x.k === sig.month ? 'hit' : ''}"><span class="p">${fmt0(x.p)}%</span><i style="height:${(70 * x.p) / maxP}%"></i><span>${x.name}</span></div>`).join('')}
-    </div>
-    <p class="est">אחוז השנים שבהן הצטברו ${SIGNIFICANT_MM} ${mmU} בכל חודש, מתוך ${sig.n} עונות. העמודה הכחולה היא החודש של העונה הנוכחית.</p>`));
-
-  // 5. רצף יבש
-  const dry = F.dry;
-  if (dry && D) {
-    const longer = dry.len > D.avgGap;
-    cards.push(card('☀️', 'הפסקות הגשם בעונה הנוכחית', `ההפסקה הארוכה ביותר בין גשמים בעונה הנוכחית נמשכה ${fmt0(dry.len)} ימים. בעונה רגילה ההפסקה הארוכה ביותר באמצע החורף נמשכת ${fmt0(D.avgGap)} ימים, כך שעד עכשיו ${longer ? 'זה ארוך מהרגיל' : 'זה לא חריג'}.`, `
-      <div class="vs">
-        <div><div class="t">ההפסקה הארוכה ביותר בעונה הנוכחית</div><div class="big">${fmt0(dry.len)}<small> ימים</small></div>${dry.len ? `<div class="s">${fDate(dry.from, false)} עד ${fDate(dry.to, false)}${dry.ongoing ? ' (עדיין נמשכת)' : ''}</div>` : ''}</div>
-        <div><div class="t">ימים מאז הגשם האחרון</div><div class="big">${fmt0(dry.current)}<small> ימים</small></div></div>
-      </div>
-      <p>השיא מאז <bdi>${D.from.years}</bdi>: <b>${D.recordGap.gap.len} ימים בלי גשם</b> באמצע החורף, בעונת ${esc(D.recordGap.s.label)} (${fDate(D.recordGap.gap.from, false)} עד ${fDate(D.recordGap.gap.to)}).</p>
-      <p class="est">נספר מהגשם הראשון של העונה. ההשוואה לפי המדידות היומיות מעונת <bdi>${D.from.years}</bdi>.</p>`));
-  }
-
-  // 6. דירוג
-  const better = F.rankToDate.rank - 1;
-  cards.push(card('🏅', 'איפה העונה הנוכחית עומדת', `רק ${better} עונות מתוך ${F.rankToDate.of - 1} היו גשומות יותר עד ${fDate(M.today, false)}. כדי להגיע לממוצע של עונה שלמה חסרים עוד ${fmt0(Math.max(0, M.avgTotal - c.total))} ${mmU}.`, `
-    <div class="vs">
-      <div><div class="t">המקום של העונה הנוכחית עד היום</div><div class="big">${F.rankToDate.rank}<small> מתוך ${F.rankToDate.of}</small></div><div class="s">מקום 1 = העונה הגשומה ביותר</div></div>
-      <div><div class="t">מהממוצע של עונה שלמה</div><div class="big">${fmt0((100 * c.total) / M.avgTotal)}<small>%</small></div><div class="s">${fmt(c.total)} מתוך ${fmt0(M.avgTotal)} ${mmU}</div></div>
-    </div>`));
 
   // 7. שנים דומות
   {
