@@ -1,5 +1,5 @@
 // גשם בקיבוץ מגן — ממשק המשתמש
-import { buildModel, summary, facts, trend, seasonCategory, normalSeries, dailyStats, BUCKETS, idxOfDate, SEASON_MONTHS, RAIN_MONTHS, MONTH_NAMES, MONTH_SHORT, MSTART, monthEndIdx, idxToMonthDay, SIGNIFICANT_MM, seasonOf } from './model.js?v=7';
+import { buildModel, summary, facts, trend, seasonCategory, normalSeries, dailyStats, BUCKETS, idxOfDate, SEASON_MONTHS, RAIN_MONTHS, MONTH_NAMES, MONTH_SHORT, MSTART, monthEndIdx, idxToMonthDay, SIGNIFICANT_MM, seasonOf } from './model.js?v=8';
 
 const $ = (id) => document.getElementById(id);
 const state = { M: null, me: { role: null }, charts: {}, tab: 'home', compareYear: null, showLast: null, showNormal: false, rendered: new Set() };
@@ -458,8 +458,9 @@ function renderFacts() {
 
   // 1. שיאים
   const wt = F.wettest[0], dr = F.driest[0], wm = F.wettestMonth, md = F.mostDays;
-  cards.push(card('🏆', `שיאים מ-${M.complete.length} עונות`, `העונה הגשומה ביותר ${heb(wt)} הביאה פי ${fmt(wt.total / dr.total)} יותר גשם מהשחונה ביותר ${heb(dr)}. בממוצע יורדים ${fmt0(M.avgTotal)} ${mmU} בעונה.`, `
+  cards.push(card('🏆', `שיאים מ-${M.complete.length} עונות`, '', `
     <ol class="rank">
+      <li><span class="grow">ממוצע לעונה</span><span class="mm">${fmt0(M.avgTotal)} ${mmU}</span></li>
       <li><span class="grow">העונה הגשומה ביותר: ${esc(wt.label)} <span class="hint">${wt.years}</span></span><span class="mm">${fmt(wt.total)} ${mmU}</span></li>
       <li><span class="grow">העונה השחונה ביותר: ${esc(dr.label)} <span class="hint">${dr.years}</span></span><span class="mm">${fmt(dr.total)} ${mmU}</span></li>
       <li><span class="grow">החודש הגשום ביותר: ${MONTH_NAMES[wm.m]} ${wm.m >= 9 ? wm.s.y : wm.s.y + 1}</span><span class="mm">${fmt(wm.mm)} ${mmU}</span></li>
@@ -468,6 +469,22 @@ function renderFacts() {
     </ol>
     <figure class="inline-photo">${photoHTML(photoById('barn-1995'), 'בעונה הגשומה ביותר שנמדדה')}</figure>
     ${F.incomplete.length ? `<p class="est">העונות ${F.incomplete.map((x) => `<bdi>${x.years}</bdi>`).join(' ו-')} לא נכללות בשיאים ובממוצע, כי חסרים בהן חודשי חורף.</p>` : ''}`));
+
+  // חודשי החורף: ממוצע, השנה הגשומה והשחונה בכל חודש
+  {
+    const yr = (s, m) => (m >= 9 ? s.y : s.y + 1);
+    const maxAvg = Math.max(...RAIN_MONTHS.map((m) => M.avgMonth[m]));
+    const rows = RAIN_MONTHS.map((m) => {
+      const byMm = [...M.complete].sort((a, b) => b.mm[m] - a.mm[m]);
+      const top = byMm[0], low = byMm.at(-1);
+      const zeros = M.complete.filter((s) => s.mm[m] === 0);
+      const lowTxt = zeros.length > 1 ? `לא ירד גשם בכלל ב-${zeros.length} שנים (האחרונה: ${yr(zeros.at(-1), m)})` : `${fmt(low.mm[m])} ${mmU} ב-${yr(low, m)}`;
+      return `<div class="trow"><span class="tl">${MONTH_NAMES[m]}</span><span class="tv">${fmt(M.avgMonth[m])} ${mmU}</span>
+        <span class="tb"><i style="width:${(100 * M.avgMonth[m]) / maxAvg}%;background:${css('--s-current')}"></i></span>
+        <span class="ts">הכי הרבה: <b>${fmt(top.mm[m])} ${mmU}</b> ב-${yr(top, m)} · הכי מעט: ${lowTxt}</span></div>`;
+    }).join('');
+    cards.push(card('📆', 'כמה גשם יורד בכל חודש', '', `<p class="est" style="margin-top:0">המספר ליד כל חודש הוא הממוצע. מתחת: השנה שבה נמדד הכי הרבה גשם באותו חודש, והשנה שבה נמדד הכי מעט.</p>${rows}`));
+  }
 
   // 2. היום הגשום ביותר
   if (F.recordDay) {
