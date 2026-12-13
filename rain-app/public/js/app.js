@@ -1,5 +1,5 @@
 // גשם בקיבוץ מגן — ממשק המשתמש
-import { buildModel, summary, facts, trend, seasonCategory, normalSeries, dailyStats, BUCKETS, idxOfDate, SEASON_MONTHS, RAIN_MONTHS, MONTH_NAMES, MONTH_SHORT, MSTART, monthEndIdx, idxToMonthDay, SIGNIFICANT_MM, seasonOf } from './model.js?v=18';
+import { buildModel, summary, facts, trend, seasonCategory, normalSeries, dailyStats, BUCKETS, idxOfDate, SEASON_MONTHS, RAIN_MONTHS, MONTH_NAMES, MONTH_SHORT, MSTART, monthEndIdx, idxToMonthDay, SIGNIFICANT_MM, seasonOf } from './model.js?v=19';
 
 const $ = (id) => document.getElementById(id);
 const state = { M: null, me: { role: null }, charts: {}, tab: 'home', compareYear: null, showLast: null, showNormal: false, rendered: new Set() };
@@ -130,6 +130,15 @@ const PHOTOS = [
   { f: 'palms-2013', d: '2013-12-12', credit: 'נדב רוט', alt: 'עצי דקל עומדים במים' },
   { f: 'tractor-1964', d: '1964-01-01', yearOnly: true, alt: 'טרקטור ועגלה בשטח בוצי, 1964' },
   { f: 'houses-2013', d: '2013-12-12', credit: 'נדב רוט', alt: 'מים בין הבתים' },
+  { f: 'kindergarten2-2013', d: '2013-12-12', credit: 'נדב רוט', alt: 'חצר גן הילדים מוצפת, מזווית אחרת' },
+  { f: 'field-2013', d: '2013-12-12', credit: 'נדב רוט', alt: 'שלולית גדולה בשטח החולי' },
+  { f: 'openfield-2013', d: '2013-12-12', credit: 'נדב רוט', alt: 'מים בשטח הפתוח בקצה הקיבוץ' },
+  { f: 'bushes-2013', d: '2013-12-12', credit: 'נדב רוט', alt: 'מים עומדים ליד השיחים' },
+  { f: 'lawn-2013', d: '2013-12-12', credit: 'נדב רוט', alt: 'מים על המדשאה ליד המבנים' },
+  { f: 'garden-2013', d: '2013-12-12', credit: 'נדב רוט', alt: 'מים בגינה בין העצים' },
+  { f: 'mud-2013', d: '2013-12-12', credit: 'נדב רוט', alt: 'מים ובוץ בין העצים' },
+  { f: 'roof-2013', d: '2013-12-12', credit: 'נדב רוט', alt: 'מפנים עץ שנפל על גג רעפים' },
+  { f: 'dusk-2013', d: '2013-12-12', credit: 'נדב רוט', alt: 'שטח מוצף תחת שמיים אפורים' },
 ];
 const photoById = (f) => PHOTOS.find((p) => p.f === f);
 function photoCaption(p, extra = '') {
