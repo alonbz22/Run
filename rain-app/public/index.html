@@ -13,9 +13,9 @@
   <link rel="apple-touch-icon" href="/icons/icon-192.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="גשם במגן">
-  <link rel="stylesheet" href="/styles.css?v=3">
+  <link rel="stylesheet" href="/styles.css?v=4">
   <script src="/vendor/chart.umd.min.js" defer></script>
-  <script src="/js/app.js?v=3" type="module"></script>
+  <script src="/js/app.js?v=4" type="module"></script>
 </head>
 <body>
   <header class="topbar">
@@ -52,76 +52,100 @@
 
   <main id="main" hidden>
     <nav class="tabs" role="tablist" aria-label="ניווט">
-      <button role="tab" data-tab="home" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3.6 5 6.5 8.3 6.5 11.7a6.5 6.5 0 0 1-13 0C5.5 11.3 8.4 8 12 3z"/></svg><span>העונה</span></button>
+      <button role="tab" data-tab="home" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3.6 5 6.5 8.3 6.5 11.7a6.5 6.5 0 0 1-13 0C5.5 11.3 8.4 8 12 3z"/></svg><span>עונת הגשם הנוכחית</span></button>
       <button role="tab" data-tab="charts" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg><span>גרפים</span></button>
       <button role="tab" data-tab="facts" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.3l6-.7z"/></svg><span>עובדות</span></button>
       <button role="tab" data-tab="table" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM3 10h18M3 15h18M9 5v14"/></svg><span>טבלה</span></button>
       <button role="tab" data-tab="edit" aria-selected="false" id="editTabBtn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg><span>הזנה</span></button>
     </nav>
 
-    <!-- ===== העונה ===== -->
+    <!-- ===== עונת הגשם הנוכחית ===== -->
     <section class="panel" id="tab-home" role="tabpanel">
+      <details class="about card" id="aboutData">
+        <summary><span aria-hidden="true">ℹ️</span> מאיפה הנתונים, ולמה חלק מההשוואות מתחילות רק ב-2013?</summary>
+        <div id="aboutText"></div>
+      </details>
       <div class="kpis" id="kpis"></div>
       <article class="card">
         <header class="card-h">
-          <h2>הגשם המצטבר העונה</h2>
-          <p class="hint">הקו הכחול הוא העונה. הרצועה האפורה היא הטווח הרגיל: חצי מהשנים נמצאות בתוכה.</p>
+          <h2>הגשם המצטבר בעונה הנוכחית</h2>
+          <p class="bottom" id="cumBottom"></p>
+          <p class="hint">הקו הכחול הוא העונה הנוכחית: כמה גשם הצטבר מתחילת העונה (1 בספטמבר) ועד היום. הקו המקווקו הוא הממוצע, והרצועה האפורה היא הטווח הרגיל: בחצי מהשנים הקו נמצא בתוכה.</p>
         </header>
         <div class="chips" id="cumControls"></div>
         <div class="chart tall"><canvas id="cumChart" role="img" aria-label="גרף גשם מצטבר"></canvas></div>
         <p class="note" id="cumNote"></p>
       </article>
       <article class="card">
-        <header class="card-h"><h2>ימי הגשם העונה</h2></header>
+        <header class="card-h"><h2>ימי הגשם בעונה הנוכחית</h2><p class="hint">כל יום שבו ירד גשם, מהחדש לישן</p></header>
         <div id="recentList" class="day-list"></div>
       </article>
+      <figure class="card photo-card" id="homePhoto"></figure>
     </section>
 
     <!-- ===== גרפים ===== -->
     <section class="panel" id="tab-charts" role="tabpanel" hidden>
       <article class="card">
-        <header class="card-h"><h2>חודשי העונה</h2><p class="hint">מ"מ בכל חודש. הפס הרחב והבהיר ברקע הוא הממוצע.</p></header>
+        <header class="card-h"><h2>חודש אחר חודש</h2><p class="bottom" id="monthBottom"></p><p class="hint">כמה מ"מ ירדו בכל חודש: בעונה הנוכחית (כחול) ובשנה שעברה (כתום). הפס הרחב והבהיר ברקע הוא הממוצע לחודש.</p></header>
         <div class="chart"><canvas id="monthChart" role="img" aria-label="השוואת חודשים"></canvas></div>
       </article>
       <article class="card" id="calCard">
-        <header class="card-h row"><div><h2>לוח הגשם</h2><p class="hint">כל ריבוע הוא יום. צבע חזק יותר = יותר גשם.</p></div>
-          <select id="calSeason" aria-label="בחירת עונה" class="small-select"></select></header>
-        <div class="cal" id="calGrid"></div>
+        <header class="card-h"><h2>לוח הגשם</h2><p class="bottom" id="calBottom"></p><p class="hint">כל ריבוע הוא יום אחד. צבע חזק יותר = יותר גשם. לחצו על ריבוע כדי לראות כמה ירד. אפשר לבחור עונה אחרת (מ-2013-14 יש מדידה לכל יום).</p></header>
+        <select id="calSeason" aria-label="בחירת עונה" class="small-select"></select>
         <div class="cal-key" aria-label="מקרא: מ״מ ביום"><span><i class="cal-d l0"></i>0</span><span><i class="cal-d l1"></i>עד 1</span><span><i class="cal-d l2"></i>1–5</span><span><i class="cal-d l3"></i>5–10</span><span><i class="cal-d l4"></i>10–20</span><span><i class="cal-d l5"></i>20–40</span><span><i class="cal-d l6"></i>40+</span><span class="hint">מ"מ ביום</span></div>
-        <p class="note" id="calInfo" role="status"></p>
+        <p class="note cal-info" id="calInfo" role="status"></p>
+        <div class="cal" id="calGrid"></div>
       </article>
       <article class="card">
-        <header class="card-h"><h2 id="trendTitle">שנות גשם</h2><p class="hint">כל עמודה היא עונה: כמה גשם ירד מעל הממוצע (כחול, למעלה) או מתחתיו (אדום, למטה). הקו השחור מחליק את הקפיצות (ממוצע של 10 עונות).</p></header>
-        <div class="legend-row" id="trendLegend"></div>
-        <div class="chart tall"><canvas id="trendChart" role="img" aria-label="מגמה רב-שנתית"></canvas></div>
+        <header class="card-h"><h2 id="trendTitle">כמה גשם ירד בכל עונה</h2><p class="bottom" id="trendBottom"></p>
+          <p class="hint">כל פס הוא עונה. כחול = ירד יותר מהממוצע, אדום = פחות. הקו האנכי הדק הוא הממוצע.</p></header>
+        <div class="seg" role="group" aria-label="סדר התצוגה" id="trendSort">
+          <button type="button" class="chip" data-sort="year" aria-pressed="true">לפי שנים</button>
+          <button type="button" class="chip" data-sort="amount" aria-pressed="false">מהגשומה לשחונה</button>
+        </div>
+        <div id="seasonBars" class="bars sbars"></div>
+        <button type="button" class="btn small wide" id="trendMore">הצגת כל העונות</button>
       </article>
       <article class="card">
-        <header class="card-h"><h2>ממוצע לפי עשור</h2></header>
+        <header class="card-h"><h2>ממוצע לפי עשור</h2><p class="bottom" id="decBottom"></p><p class="hint">כמה גשם ירד בממוצע בעונה, בכל עשר שנים. הקו האנכי הדק הוא הממוצע של כל השנים.</p></header>
         <div id="decades" class="bars"></div>
+        <figure class="inline-photo" id="decPhoto"></figure>
       </article>
       <div class="grid2">
-        <article class="card"><header class="card-h"><h2>העונות הגשומות ביותר</h2></header><ol class="rank" id="wettestList"></ol></article>
-        <article class="card"><header class="card-h"><h2>העונות השחונות ביותר</h2></header><ol class="rank" id="driestList"></ol></article>
+        <article class="card"><header class="card-h"><h2>5 העונות הגשומות ביותר</h2></header><ol class="rank" id="wettestList"></ol></article>
+        <article class="card"><header class="card-h"><h2>5 העונות השחונות ביותר</h2></header><ol class="rank" id="driestList"></ol></article>
       </div>
     </section>
 
     <!-- ===== נתונים מעניינים ===== -->
     <section class="panel" id="tab-facts" role="tabpanel" hidden>
       <div class="facts" id="facts"></div>
+      <article class="card">
+        <header class="card-h"><h2>מאלבום הגשם של מגן</h2><p class="hint">ימי גשם בקיבוץ לאורך השנים. לחצו על תמונה להגדלה.</p></header>
+        <div class="gallery" id="gallery"></div>
+      </article>
     </section>
 
     <!-- ===== טבלה ===== -->
     <section class="panel" id="tab-table" role="tabpanel" hidden>
       <article class="card">
-        <header class="card-h row">
-          <h2>כל העונות</h2>
-          <div class="btn-row">
-            <button class="btn small" id="exportXlsx" type="button">ייצוא לאקסל</button>
-            <button class="btn small" id="exportCsv" type="button">קובץ טקסט (CSV)</button>
-          </div>
-        </header>
-        <div class="table-wrap"><table class="data" id="seasonTable"></table></div>
+        <header class="card-h"><h2>כל הנתונים</h2><p class="hint">בחרו מה להציג. כל הכמויות במ"מ.</p></header>
+        <div class="seg" role="group" aria-label="סוג התצוגה" id="tblView">
+          <button type="button" class="chip" data-v="total" aria-pressed="true">סך הכול לעונה</button>
+          <button type="button" class="chip" data-v="month" aria-pressed="false">לפי חודש</button>
+          <button type="button" class="chip" data-v="decade" aria-pressed="false">לפי עשור</button>
+          <button type="button" class="chip" data-v="season" aria-pressed="false">עונה אחת</button>
+          <button type="button" class="chip" data-v="full" aria-pressed="false">טבלה מלאה</button>
+        </div>
+        <div class="tbl-filters" id="tblFilters"></div>
+        <p class="bottom" id="tblBottom"></p>
+        <div id="tblOut"></div>
+        <div class="table-wrap" id="fullWrap" hidden><table class="data" id="seasonTable"></table></div>
         <p class="note" id="tableNote"></p>
+        <div class="btn-row export-row">
+          <button class="btn small" id="exportXlsx" type="button">הורדה לאקסל</button>
+          <button class="btn small" id="exportCsv" type="button">הורדה כקובץ טקסט (CSV)</button>
+        </div>
       </article>
     </section>
 
@@ -156,6 +180,12 @@
   </main>
 
   <div class="loading" id="loading">טוען נתונים…</div>
+
+  <dialog id="photoDialog" class="photo-dlg">
+    <form method="dialog"><button class="dlg-x" aria-label="סגירה">✕</button></form>
+    <img id="photoBig" alt="">
+    <p id="photoCap"></p>
+  </dialog>
 
   <dialog id="loginDialog">
     <form method="dialog" id="loginForm" class="dlg">
