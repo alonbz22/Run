@@ -1,5 +1,5 @@
 // גשם בקיבוץ מגן — ממשק המשתמש
-import { buildModel, summary, facts, trend, seasonCategory, normalSeries, dailyStats, BUCKETS, idxOfDate, SEASON_MONTHS, RAIN_MONTHS, MONTH_NAMES, MONTH_SHORT, MSTART, monthEndIdx, idxToMonthDay, SIGNIFICANT_MM, seasonOf } from './model.js?v=12';
+import { buildModel, summary, facts, trend, seasonCategory, normalSeries, dailyStats, BUCKETS, idxOfDate, SEASON_MONTHS, RAIN_MONTHS, MONTH_NAMES, MONTH_SHORT, MSTART, monthEndIdx, idxToMonthDay, SIGNIFICANT_MM, seasonOf } from './model.js?v=13';
 
 const $ = (id) => document.getElementById(id);
 const state = { M: null, me: { role: null }, charts: {}, tab: 'home', compareYear: null, showLast: null, showNormal: false, rendered: new Set() };
@@ -158,7 +158,7 @@ function renderAbout() {
   const M = state.M, D0 = M.seasons.find((s) => s.daily);
   const first = M.complete[0], last = M.complete.at(-1);
   $('aboutText').innerHTML = `
-    <p>הנתונים מגיעים ממד הגשם של הקיבוץ. במשך שנים רבות אסף ותיעד אותם אורי יעקבי, ולפני כמה שנים הוא העביר את המקל לבנו, עמית.</p>
+    <p>הנתונים מגיעים ממד הגשם של הקיבוץ. במשך שנים רבות אסף ותיעד אותם אורי יעקבי, ולפני מספר שנים הוא העביר את המקל לבנו, עמית.</p>
     <ul>
       <li><b>מ-${first.y} יש סיכום לכל חודש</b> (כמה גשם ירד וכמה ימי גשם היו). לכן ההשוואות לפי עונה וחודש (ממוצע, שיאים, עשורים) מתחילות ב-${first.y}.</li>
       <li><b>מעונת <bdi>${D0?.years}</bdi> יש מדידה לכל יום.</b> לפני כן נשמר רק הסיכום החודשי. לכן כל מה שנוגע לימים בודדים (היום הגשום ביותר, לוח הגשם, רצף ימים יבשים, מה ירד בתאריך מסוים) מתחיל רק ב-<bdi>${D0?.years}</bdi>.</li>
