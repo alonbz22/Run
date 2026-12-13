@@ -102,12 +102,13 @@ async function route(request, env, url) {
 
 // ---------------------------------------------------------------- data
 async function loadData(env, session) {
-  const [seasonsR, monthlyR, dailyR, normalsR, settingsR] = await env.DB.batch([
+  const [seasonsR, monthlyR, dailyR, normalsR, settingsR, auditR] = await env.DB.batch([
     env.DB.prepare('SELECT start_year, label, max_day_mm, max_day_date FROM seasons ORDER BY start_year'),
     env.DB.prepare('SELECT start_year, month, mm, rain_days FROM monthly_rain'),
     env.DB.prepare('SELECT date, mm, note, accum_days FROM daily_rain ORDER BY date'),
     env.DB.prepare('SELECT kind, idx, mm FROM normals'),
     env.DB.prepare('SELECT key, value FROM settings'),
+    env.DB.prepare('SELECT max(at) AS at FROM audit_log'),
   ]);
   const settings = Object.fromEntries(settingsR.results.map((r) => [r.key, r.value]));
   const today = israelToday();
@@ -130,6 +131,7 @@ async function loadData(env, session) {
     // [תאריך, מ"מ, הערה?, ימים מצטברים?]
     daily: dailyR.results.map((d) => (d.accum_days > 1 ? [d.date, d.mm, d.note || '', d.accum_days] : d.note ? [d.date, d.mm, d.note] : [d.date, d.mm])),
     lastReading: [settings.last_reading, dailyR.results.at(-1)?.date].filter(Boolean).sort().at(-1) || null,
+    lastUpdateAt: auditR.results[0]?.at || null, // UTC, 'YYYY-MM-DD HH:MM:SS'
     normals: {
       dekadCum: normalsR.results.filter((n) => n.kind === 'dekad_cum').sort((a, b) => a.idx - b.idx).map((n) => n.mm),
       month: Object.fromEntries(normalsR.results.filter((n) => n.kind === 'month').map((n) => [n.idx, n.mm])),

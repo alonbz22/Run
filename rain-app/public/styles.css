@@ -234,8 +234,10 @@ tr.inc td { opacity: .6; }
   .tabs [role=tab][aria-selected=true] svg { fill: none; }
   .tabs svg { width: 18px; height: 18px; }
   main { padding-bottom: 40px; }
-  .kpis { grid-template-columns: 2fr 1fr 1fr 1fr; }
+  .kpis { grid-template-columns: 2fr 1fr 1fr; }
   .kpi.hero, .kpi.wide-m { grid-column: auto; }
+  .kpi.hero { grid-row: span 2; justify-content: center; }
+  .ph img { max-height: min(55vh, 420px); }
   .grid2 { grid-template-columns: 1fr 1fr; }
   .facts { grid-template-columns: 1fr 1fr; }
   .chart { height: 300px; } .chart.tall { height: 380px; }
