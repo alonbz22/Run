@@ -463,3 +463,14 @@ main > section > * + *, .grid2 { margin-top: 0; }
 }
 .kib-logo { width: 52px; height: auto; display: block; flex: none; }
 .top-actions { display: flex; align-items: center; gap: 8px; }
+.gap-bar .ge { display: inline-flex; align-items: center; gap: 6px; line-height: 1.25; }
+.gap-bar .ge > span { display: flex; flex-direction: column; }
+.gap-bar .ge b { font-weight: 600; }
+.gap-bar .gdrop { margin: 0; flex: none; }
+.sum-hl span strong { font-weight: 700; }
+.sum-hl span { display: block; }
+.sum-may { margin-top: 10px; background: var(--surface-2); border-radius: 14px; padding: 12px 14px; }
+.sum-may .k { font-weight: 700; color: var(--accent); }
+.sum-may p { margin: 4px 0 0; font-size: .92rem; }
+.sum-hl .sum-once { margin-top: 8px; background: rgba(255,255,255,.75); border-radius: 10px; padding: 6px 10px; }
+@media (prefers-color-scheme: dark) { .sum-hl .sum-once { background: rgba(0,0,0,.25); } }

@@ -564,10 +564,15 @@ function renderFacts() {
     for (const x of past) for (const m of [6, 7, 8]) if (x.mm[m] > 0) summer.push({ s: x, m });
     const yr = (x, m) => (m >= 9 ? x.y : x.y + 1);
     const daysOf = (x, m) => (x.daily || []).filter((d) => Number(d.date.slice(5, 7)) === m).map((d) => Number(d.date.slice(8, 10)));
-    const sumBig = summer.length === 0 ? 'אף פעם' : summer.length === 1 ? 'פעם אחת' : `${summer.length} פעמים`;
-    const tiles = summer.slice(0, 2).map(({ s: x, m }) => { const dd = daysOf(x, m); return `<div><span class="k">${MONTH_NAMES[m]} ${yr(x, m)}</span><span class="v">${fmt(x.mm[m])} ${mmU}</span>${dd.length ? `<span class="s">${dd.length === 1 ? `ב-${dd[0]} ב${MONTH_NAMES[m]}` : `ב-${dd.slice(0, -1).join(', ')} וב-${dd.at(-1)} ב${MONTH_NAMES[m]}`}</span>` : ''}</div>`; });
-    tiles.push(`<div><span class="k">מאי</span><span class="v">${may.length} מתוך ${past.length}</span><span class="s">שנים עם גשם, בדרך כלל טיפות. הכי הרבה: ${fmt(mayMax.mm[5])} ${mmU} ב-${yr(mayMax, 5)}</span></div>`);
-    cards.push(card('sun', 'האם יורד גשם בקיץ?', '', `<div class="sum-hl"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><div><b>${sumBig}</b><span>ב-${past.length} שנים ירד גשם בקיץ (יוני–אוגוסט)</span></div></div><div class="sum-pair">${tiles.join('')}</div>`));
+    const small = may.filter((x) => x.mm[5] < 2).length;
+    const dTxt = (x, m) => { const dd = daysOf(x, m); return dd.length ? (dd.length === 1 ? `ב-${dd[0]} ב${MONTH_NAMES[m]}` : `ב-${dd.slice(0, -1).join(', ')} וב-${dd.at(-1)} ב${MONTH_NAMES[m]}`) : ''; };
+    const hl = summer.length === 0
+      ? `<b>אף פעם</b><span>ב-${past.length} שנות מדידה לא ירד גשם ביוני, ביולי או באוגוסט.</span>`
+      : summer.length === 1
+        ? `<b>רק פעם אחת</b><span>ב-${past.length} שנות מדידה, רק פעם אחת ירד גשם בחודשי הקיץ (יוני–אוגוסט):</span><span class="sum-once">ב${MONTH_NAMES[summer[0].m]} ${yr(summer[0].s, summer[0].m)} ירדו <strong>${fmt(summer[0].s.mm[summer[0].m])} ${mmU}</strong>${dTxt(summer[0].s, summer[0].m) ? `, ${dTxt(summer[0].s, summer[0].m)}` : ''}.</span>`
+        : `<b>${summer.length} פעמים</b><span>ב-${past.length} שנות מדידה ירד גשם ביוני–אוגוסט: ${summer.map(({ s: x, m }) => `${fmt(x.mm[m])} ${mmU} ב${MONTH_NAMES[m]} ${yr(x, m)}`).join(', ')}.</span>`;
+    cards.push(card('sun', 'האם ירד גשם בקיץ?', '', `<div class="sum-hl"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><div>${hl}</div></div>
+      <div class="sum-may"><span class="k">ומה עם מאי?</span><p>ב-<b>${may.length} מתוך ${past.length}</b> השנים ירד גשם במאי. ברוב השנים האלה (${small} מתוך ${may.length}) ירדו פחות מ-2 ${mmU} בכל החודש. הכי הרבה: <b>${fmt(mayMax.mm[5])} ${mmU}</b> במאי ${yr(mayMax, 5)}.</p></div>`));
   }
 
   // 5. ההפסקה הארוכה ביותר בגשמים
@@ -577,9 +582,9 @@ function renderFacts() {
     const lastRain = [...dl].reverse().find((d) => d.date < g.gap.from)?.date;
     const nextRain = dl.find((d) => d.date > g.gap.to)?.date;
     const dropI = '<svg class="gdrop" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3.5 4.6 6 8 6 11a6 6 0 0 1-12 0c0-3 2.5-6.4 6-11z"/></svg>';
-    cards.push(card('umbrella', 'ההפסקה הארוכה ביותר בגשמים', '', `<div class="gap-big"><span class="n">${g.gap.len}</span><span>ימים רצופים בלי טיפת גשם, באמצע החורף</span></div>
-      <div class="gap-bar"><span>${dropI}${fDate(lastRain || g.gap.from, false)}<small>גשם אחרון</small></span><span>${nextRain ? `${fDate(nextRain, false)}${dropI}<small>הגשם חזר</small>` : `${fDate(g.gap.to, false)}<small>סוף החורף</small>`}</span></div>
-      <p class="hint">עונת ${heb(g.s)}. בחורף ממוצע ההפסקה הארוכה ביותר היא כ-${fmt0(D.avgGap)} ימים.</p>`));
+    cards.push(card('umbrella', 'ההפסקה הארוכה ביותר בגשמים', '', `<div class="gap-big"><span class="n">${g.gap.len}</span><span>ימים רצופים בלי טיפת גשם באמצע החורף, בעונת ${heb(g.s)}</span></div>
+      <div class="gap-bar"><span class="ge">${dropI}<span><b>${fDate(lastRain || g.gap.from, false)}</b><small>גשם אחרון</small></span></span><span class="ge">${dropI}<span><b>${nextRain ? fDate(nextRain, false) : fDate(g.gap.to, false)}</b><small>${nextRain ? 'הגשם חזר' : 'סוף החורף'}</small></span></span></div>
+      <p class="hint">בחורף ממוצע ההפסקה הארוכה ביותר היא כ-${fmt0(D.avgGap)} ימים.</p>`));
   }
 
   // 7. שנים דומות
