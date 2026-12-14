@@ -569,7 +569,7 @@ function renderFacts() {
     const hl = summer.length === 0
       ? `<b>אף פעם</b><span>ב-${past.length} שנות מדידה לא ירד גשם ביוני, ביולי או באוגוסט.</span>`
       : summer.length === 1
-        ? `<b>רק פעם אחת</b><span>ב-${past.length} שנות מדידה, רק פעם אחת ירד גשם בחודשי הקיץ (יוני–אוגוסט):</span><span class="sum-once">ב${MONTH_NAMES[summer[0].m]} ${yr(summer[0].s, summer[0].m)} ירדו <strong>${fmt(summer[0].s.mm[summer[0].m])} ${mmU}</strong>${dTxt(summer[0].s, summer[0].m) ? `, ${dTxt(summer[0].s, summer[0].m)}` : ''}.</span>`
+        ? `<b>רק פעם אחת</b><span>ב-${past.length} שנות מדידה ירד גשם בחודשי הקיץ (יוני–אוגוסט):</span><span class="sum-once">ב${MONTH_NAMES[summer[0].m]} ${yr(summer[0].s, summer[0].m)} ירדו <strong>${fmt(summer[0].s.mm[summer[0].m])} ${mmU}</strong>${dTxt(summer[0].s, summer[0].m) ? `, ${dTxt(summer[0].s, summer[0].m)}` : ''}.</span>`
         : `<b>${summer.length} פעמים</b><span>ב-${past.length} שנות מדידה ירד גשם ביוני–אוגוסט: ${summer.map(({ s: x, m }) => `${fmt(x.mm[m])} ${mmU} ב${MONTH_NAMES[m]} ${yr(x, m)}`).join(', ')}.</span>`;
     cards.push(card('sun', 'האם ירד גשם בקיץ?', '', `<div class="sum-hl"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><div>${hl}</div></div>
       <div class="sum-may"><span class="k">ומה עם מאי?</span><p>ב-<b>${may.length} מתוך ${past.length}</b> השנים ירד גשם במאי. ברוב השנים האלה (${small} מתוך ${may.length}) ירדו פחות מ-2 ${mmU} בכל החודש. הכי הרבה: <b>${fmt(mayMax.mm[5])} ${mmU}</b> במאי ${yr(mayMax, 5)}.</p></div>`));
@@ -583,7 +583,7 @@ function renderFacts() {
     const nextRain = dl.find((d) => d.date > g.gap.to)?.date;
     const dropI = '<svg class="gdrop" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3.5 4.6 6 8 6 11a6 6 0 0 1-12 0c0-3 2.5-6.4 6-11z"/></svg>';
     cards.push(card('umbrella', 'ההפסקה הארוכה ביותר בגשמים', '', `<div class="gap-big"><span class="n">${g.gap.len}</span><span>ימים רצופים בלי טיפת גשם באמצע החורף, בעונת ${heb(g.s)}</span></div>
-      <div class="gap-bar"><span class="ge">${dropI}<span><b>${fDate(lastRain || g.gap.from, false)}</b><small>גשם אחרון</small></span></span><span class="ge">${dropI}<span><b>${nextRain ? fDate(nextRain, false) : fDate(g.gap.to, false)}</b><small>${nextRain ? 'הגשם חזר' : 'סוף החורף'}</small></span></span></div>
+      <div class="gap-bar"><span class="ge">${dropI}<span><b>${fDate(lastRain || g.gap.from, false)}</b><small>גשם אחרון</small></span></span><span class="ge"><span><b>${nextRain ? fDate(nextRain, false) : fDate(g.gap.to, false)}</b><small>${nextRain ? 'הגשם חזר' : 'סוף החורף'}</small></span>${dropI}</span></div>
       <p class="hint">בחורף ממוצע ההפסקה הארוכה ביותר היא כ-${fmt0(D.avgGap)} ימים.</p>`));
   }
 
@@ -592,7 +592,18 @@ function renderFacts() {
     const need = Math.max(0, M.avgTotal - c.total);
     const pctAbove = S.similar ? Math.round((100 * S.similarAbove) / S.similar) : 0;
     const runTxt = F.run.len >= 2 ? `<p>לפני העונה הנוכחית היו <b>${F.run.len} עונות ברצף ${F.run.below ? 'מתחת' : 'מעל'} לממוצע</b>.</p>` : '';
-    cards.push(card('chart', 'מה קרה בשנים שהתחילו כמו העונה הנוכחית', S.similar ? `${S.similarAbove === S.similar ? `בעבר, ${S.similar === 1 ? 'העונה היחידה' : `כל ${S.similar} העונות`} שהתחילו גשומות כמו העונה הנוכחית ${S.similar === 1 ? 'הסתיימה' : 'הסתיימו'} מעל הממוצע` : S.similarAbove === 0 ? `בעבר, אף אחת מ-${S.similar} העונות שהתחילו כמו העונה הנוכחית לא הסתיימה מעל הממוצע` : `בעבר, ${pctAbove >= 70 ? 'רוב' : pctAbove >= 40 ? 'חלק' : 'מיעוט'} העונות שהתחילו כמו העונה הנוכחית (${S.similarAbove} מתוך ${S.similar}) הסתיימו מעל הממוצע`}. זה סימן, לא הבטחה.` : '', `
+    const t = M.todayIdx, today = fDate(M.today, false);
+    const sims = M.complete.filter((x) => x.cum[t] >= c.total - 1e-9).sort((x, y) => y.y - x.y);
+    const top = Math.max(M.avgTotal, ...sims.map((x) => x.total)) * 1.08;
+    const h = (v) => `${(100 * v) / top}%`;
+    const col = (x, cur) => `<div class="st-col${cur ? ' cur' : ''}"><div class="st-tube" title="${esc(x.label)}">
+        ${cur ? '' : `<i class="st-full" style="height:${h(x.total)}"><b>${fmt0(x.total)}</b></i>`}<i class="st-now" style="height:${h(cur ? c.total : x.cum[t])}">${cur ? `<b>${fmt0(c.total)}</b>` : ''}</i></div>
+        <span class="st-y">${cur ? 'השנה' : `${String(x.y).slice(2)}-${String(x.y + 1).slice(2)}`}</span></div>`;
+    const chart = sims.length ? `<div class="st-chart" role="img" aria-label="גרף העונות שהתחילו כמו העונה הנוכחית">
+        <div class="st-avg" style="bottom:calc(var(--st-lab) + var(--st-h) * ${(M.avgTotal / top).toFixed(4)})"></div>
+        ${col(c, true)}${sims.map((x) => col(x, false)).join('')}</div>
+      <div class="st-leg"><span><i class="now"></i>עד ${today}</span><span><i class="full"></i>כל העונה</span><span><i class="avg"></i>ממוצע עונה שלמה (${fmt0(M.avgTotal)})</span></div>` : '';
+    cards.push(card('chart', 'מה קרה בשנים שהתחילו כמו העונה הנוכחית', S.similar ? `${S.similarAbove === S.similar ? `בעבר, ${S.similar === 1 ? 'העונה היחידה' : `כל ${S.similar} העונות`} שהתחילו גשומות כמו העונה הנוכחית ${S.similar === 1 ? 'הסתיימה' : 'הסתיימו'} מעל הממוצע` : S.similarAbove === 0 ? `בעבר, אף אחת מ-${S.similar} העונות שהתחילו כמו העונה הנוכחית לא הסתיימה מעל הממוצע` : `בעבר, ${pctAbove >= 70 ? 'רוב' : pctAbove >= 40 ? 'חלק' : 'מיעוט'} העונות שהתחילו כמו העונה הנוכחית (${S.similarAbove} מתוך ${S.similar}) הסתיימו מעל הממוצע`}. זה סימן, לא הבטחה.` : '', `${chart}
       ${runTxt}`));
   }
 

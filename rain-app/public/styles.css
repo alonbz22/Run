@@ -474,3 +474,28 @@ main > section > * + *, .grid2 { margin-top: 0; }
 .sum-may p { margin: 4px 0 0; font-size: .92rem; }
 .sum-hl .sum-once { margin-top: 8px; background: rgba(255,255,255,.75); border-radius: 10px; padding: 6px 10px; }
 @media (prefers-color-scheme: dark) { .sum-hl .sum-once { background: rgba(0,0,0,.25); } }
+/* עונות שהתחילו כמו השנה: מבחנות */
+.st-chart { --st-h: 180px; --st-lab: 22px; position: relative; display: flex; gap: 6px; align-items: flex-end; padding-top: 22px; margin-top: 10px; }
+.st-col { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; }
+.st-tube { position: relative; width: 100%; max-width: 30px; height: var(--st-h); background: var(--surface-2); border: 1.5px solid var(--line); border-top: 0; border-radius: 0 0 14px 14px; }
+.st-tube i { position: absolute; left: 0; right: 0; bottom: 0; border-radius: 0 0 12px 12px; }
+.st-full { background: #bcd7f5; }
+.st-now { background: var(--s-current); }
+.st-tube b { position: absolute; top: -17px; left: 50%; transform: translateX(-50%); font-size: .7rem; font-weight: 700; color: var(--ink); white-space: nowrap; }
+.st-col.cur .st-now { background: #0e3d7e; }
+.st-y { height: var(--st-lab); line-height: var(--st-lab); font-size: .68rem; color: var(--muted); white-space: nowrap; }
+.st-col.cur .st-y { color: var(--ink); font-weight: 700; }
+.st-avg { position: absolute; left: 0; right: 0; height: 0; border-top: 2px dashed #e8a317; z-index: 1; pointer-events: none; }
+.st-avg span { position: absolute; left: 0; bottom: 2px; font-size: .7rem; font-weight: 700; color: #b7791f; background: var(--surface); padding: 0 3px; border-radius: 4px; }
+.st-leg { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .8rem; color: var(--muted); margin-top: 10px; }
+.st-leg i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-inline-end: 5px; vertical-align: -1px; }
+.st-leg i.now { background: var(--s-current); } .st-leg i.full { background: #bcd7f5; } .st-leg i.avg { height: 0; border-top: 2px dashed #e8a317; border-radius: 0; vertical-align: 3px; }
+@media (prefers-color-scheme: dark) { .st-full, .st-leg i.full { background: #2b4a75; } .st-col.cur .st-now { background: #93c5fd; } }
+.st-tube i { font-style: normal; }
+.st-y { direction: ltr; }
+.st-chart { gap: 4px; } .st-y { font-size: .6rem; letter-spacing: -.02em; }
+@media (min-width: 760px) { .st-y { font-size: .75rem; } }
+.st-chart { --st-lab: 34px; }
+.st-y { font-size: .68rem; transform: rotate(-45deg) translate(2px, 6px); transform-origin: center; }
+.st-col.cur .st-y { transform: none; }
+@media (min-width: 760px) { .st-chart { --st-lab: 22px; } .st-y { transform: none; } }
