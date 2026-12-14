@@ -1,5 +1,5 @@
 // גשם במגן — ממשק המשתמש
-import { buildModel, summary, facts, trend, seasonCategory, normalSeries, dailyStats, BUCKETS, idxOfDate, SEASON_MONTHS, RAIN_MONTHS, MONTH_NAMES, MONTH_SHORT, MSTART, monthEndIdx, idxToMonthDay, SIGNIFICANT_MM, seasonOf } from './model.js?v=43';
+import { quantile, buildModel, summary, facts, trend, seasonCategory, normalSeries, dailyStats, BUCKETS, idxOfDate, SEASON_MONTHS, RAIN_MONTHS, MONTH_NAMES, MONTH_SHORT, MSTART, monthEndIdx, idxToMonthDay, SIGNIFICANT_MM, seasonOf } from './model.js?v=43';
 
 const $ = (id) => document.getElementById(id);
 const state = { M: null, me: { role: null }, charts: {}, tab: 'home', compareYear: null, showLast: null, showNormal: false, rendered: new Set() };
@@ -336,9 +336,18 @@ function renderCum() {
   // תצוגה מוגדלת: מספטמבר ועד כחודש אחרי היום, כדי שהעונה הנוכחית לא תידחס לפינה
   const zoomIdx = Math.min(fullIdx, Math.max(M.todayIdx + 30, MSTART[11] + 29));
   if (state.cumZoom == null) state.cumZoom = zoomIdx < fullIdx - 20;
-  const lastIdx = state.cumZoom ? zoomIdx : fullIdx;
-  const labels = Array.from({ length: lastIdx + 1 }, (_, i) => i);
-  const cut = (arr) => arr.slice(0, lastIdx + 1).map((v) => (v == null ? null : Math.round(v * 10) / 10));
+  // תצוגת "החודש הנוכחי": רק החודש הזה, והמצטבר מתחיל מאפס ב-1 לחודש
+  const curM = idxToMonthDay(M.todayIdx).m;
+  const MON = !!state.cumMonth;
+  const off = MON ? MSTART[curM] : 0;
+  const lastIdx = MON ? monthEndIdx(curM) : state.cumZoom ? zoomIdx : fullIdx;
+  const base = (arr) => (MON && off > 0 ? arr[off - 1] || 0 : 0);
+  const labels = Array.from({ length: lastIdx - off + 1 }, (_, i) => i + off);
+  const cut = (arr) => { const b = base(arr); return arr.slice(off, lastIdx + 1).map((v) => (v == null ? null : Math.round((v - b) * 10) / 10)); };
+  // טווח (אחוזון 25–75) של המצטבר בתוך החודש
+  const monBand = (p) => { const out = new Array(off).fill(0); for (let i = off; i <= lastIdx; i++) out.push(quantile(M.complete.map((x) => (x.cum[i] ?? 0) - (off > 0 ? x.cum[off - 1] ?? 0 : 0)), p)); return out; };
+  const P25 = MON ? monBand(0.25) : M.p25Cum, P75 = MON ? monBand(0.75) : M.p75Cum;
+  const AVG = M.avgCum;
   const prev = M.byYear.get(M.cur - 1);
   const S = summary(M);
   if (state.showLast == null) state.showLast = !narrow();
@@ -349,7 +358,8 @@ function renderCum() {
   const driest = [...M.complete].sort((a, b) => a.total - b.total)[0];
   const check = '<svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg>';
   $('cumControls').innerHTML = `
-    ${zoomIdx < fullIdx - 20 ? `<button class="chip" type="button" id="tZoom" aria-pressed="${!state.cumZoom}">${check}כל העונה</button>` : ''}
+    ${zoomIdx < fullIdx - 20 ? `<button class="chip" type="button" id="tZoom" aria-pressed="${!MON && !state.cumZoom}">${check}כל העונה</button>` : ''}
+    <button class="chip" type="button" id="tMonth" aria-pressed="${MON}">${check}רק חודש ${MONTH_NAMES[curM]}</button>
     ${prev ? `<button class="chip" type="button" id="tLast" aria-pressed="${state.showLast}">${check}<span class="sw" style="background:${css('--s-last')}"></span>שנה שעברה: ${esc(hebT(prev))}</button>` : ''}
     <label class="chip"><span class="sw" style="background:${css('--s-compare')}"></span><select id="cmpSel" aria-label="שנה להשוואה">
       <option value="">השוואה לשנה אחרת…</option>
@@ -363,8 +373,8 @@ function renderCum() {
   const avgC = css('--s-avg');
   const ds = [];
   // טווח (אחוזון 25 עד 75) — שני קווים שקופים והשטח ביניהם
-  ds.push({ key: 'p25', label: 'p25', data: cut(M.p25Cum), borderWidth: 0, backgroundColor: 'transparent', fill: false, order: 9, band: true });
-  ds.push({ key: 'p75', label: 'הטווח בשנים הקודמות', data: cut(M.p75Cum), borderWidth: 0, backgroundColor: hexAlpha(avgC, 0.2), fill: '-1', order: 9, band: true });
+  ds.push({ key: 'p25', label: 'p25', data: MON ? cut(P25.map((v) => v)) : cut(M.p25Cum), borderWidth: 0, backgroundColor: 'transparent', fill: false, order: 9, band: true });
+  ds.push({ key: 'p75', label: 'הטווח בשנים הקודמות', data: MON ? cut(P75.map((v) => v)) : cut(M.p75Cum), borderWidth: 0, backgroundColor: hexAlpha(avgC, 0.2), fill: '-1', order: 9, band: true });
   ds.push({ key: 'cur', label: `העונה הנוכחית: ${hebT(M.current)}`, data: cut(M.current.cum), borderColor: css('--s-current'), backgroundColor: css('--s-current'), borderWidth: 3.5, order: 0 });
   ds.push({ key: 'avg', label: avgName(), data: cut(M.avgCum), borderColor: avgC, backgroundColor: avgC, borderWidth: 2, borderDash: [6, 4], order: 3 });
   if (prev) ds.push({ key: 'last', label: `שנה שעברה: ${hebT(prev)}`, data: cut(prev.cum), borderColor: css('--s-last'), backgroundColor: css('--s-last'), borderWidth: 2, hidden: !state.showLast, order: 1 });
@@ -378,7 +388,7 @@ function renderCum() {
   const todayLine = {
     id: 'today',
     afterDatasetsDraw(chart) {
-      const x = chart.scales.x.getPixelForValue(M.todayIdx), y = chart.scales.y;
+      const x = chart.scales.x.getPixelForValue(M.todayIdx - off), y = chart.scales.y;
       const { top, bottom, left, right } = chart.chartArea;
       const ctx = chart.ctx;
       ctx.save(); ctx.strokeStyle = css('--ink-2'); ctx.globalAlpha = 0.5; ctx.setLineDash([3, 3]); ctx.lineWidth = 1;
@@ -387,9 +397,9 @@ function renderCum() {
       ctx.fillText('היום', x, top - 6);
       // תוויות: ערך העונה וערך הממוצע בנקודת "היום"
       const labs = [];
-      const curV = M.current.cum[M.todayIdx], avgV = M.avgCum[M.todayIdx];
-      if (curV != null) labs.push({ v: curV, t: `העונה הנוכחית: ${fmt0(curV)} מ"מ`, c: css('--s-current') });
-      labs.push({ v: avgV, t: `ממוצע השנים הקודמות: ${fmt0(avgV)} מ"מ`, c: css('--ink-2') });
+      const curV = M.current.cum[M.todayIdx] == null ? null : M.current.cum[M.todayIdx] - base(M.current.cum), avgV = M.avgCum[M.todayIdx] - base(M.avgCum);
+      if (curV != null) labs.push({ v: curV, t: `${MON ? `${MONTH_NAMES[curM]} השנה` : 'העונה הנוכחית'}: ${MON ? fmt(curV) : fmt0(curV)} מ"מ`, c: css('--s-current') });
+      labs.push({ v: avgV, t: `ממוצע השנים הקודמות: ${MON ? fmt(avgV) : fmt0(avgV)} מ"מ`, c: css('--ink-2') });
       labs.sort((a, b) => b.v - a.v);
       let lastY = -Infinity;
       ctx.font = `700 13px ${css('--font')}`; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
@@ -415,7 +425,7 @@ function renderCum() {
       maintainAspectRatio: false, animation: false, layout: { padding: { top: 22, left: 6 } },
       interaction: { mode: 'index', intersect: false },
       scales: {
-        x: { type: 'category', reverse: true, ticks: { autoSkip: false, maxRotation: 0, callback: (v, i) => (monthMid.has(i) ? MONTH_SHORT[monthMid.get(i)] : '') }, grid: { drawTicks: false, color: (c) => (monthStart.has(c.index) ? css('--grid') : 'transparent') } },
+        x: { type: 'category', reverse: true, ticks: { autoSkip: false, maxRotation: 0, callback: (v, i) => (MON ? ([0, 4, 9, 14, 19, 24, 29].includes(i) ? String(i + 1) : '') : monthMid.has(i) ? MONTH_SHORT[monthMid.get(i)] : '') }, grid: { drawTicks: false, color: (c) => (MON ? ([0, 9, 19, 29].includes(c.index) ? css('--grid') : 'transparent') : monthStart.has(c.index) ? css('--grid') : 'transparent') } },
         y: { beginAtZero: true, position: 'right', title: { display: true, text: mmU }, grid: { color: css('--grid') } },
       },
       plugins: {
@@ -423,16 +433,17 @@ function renderCum() {
         tooltip: { ...tooltipBase(), filter: (i) => i.raw != null && !i.dataset.band, itemSort: (a, b) => b.raw - a.raw,
           ...(narrow() ? { padding: 6, bodyFont: { size: 12 }, titleFont: { size: 12 }, caretSize: 4, yAlign: 'bottom' } : {}),
           callbacks: {
-            title: (items) => idxDate(items[0].dataIndex),
+            title: (items) => idxDate(items[0].dataIndex + off),
             label: (i) => ` ${narrow() ? SHORT[i.dataset.key] || i.dataset.label : i.dataset.label}: ${fmt(i.raw)} ${mmU}`,
-            afterBody: (items) => { if (narrow()) return ''; const k = items[0]?.dataIndex; return k == null ? '' : `הטווח בשנים הקודמות: ${fmt0(M.p25Cum[k])} עד ${fmt0(M.p75Cum[k])} ${mmU}`; },
+            afterBody: (items) => { if (narrow()) return ''; const k = items[0]?.dataIndex; return k == null ? '' : `הטווח בשנים הקודמות: ${fmt0(P25[k + off])} עד ${fmt0(P75[k + off])} ${mmU}`; },
           } },
       },
     },
   });
 
   const tog = (key, on) => { const d = state.charts.cum.data.datasets.find((x) => x.key === key); d.hidden = !on; state.charts.cum.update(); };
-  $('tZoom')?.addEventListener('click', () => { state.cumZoom = !state.cumZoom; state.charts.cum?.destroy(); renderCum(); });
+  $('tZoom')?.addEventListener('click', () => { if (state.cumMonth) { state.cumMonth = false; state.cumZoom = false; } else state.cumZoom = !state.cumZoom; state.charts.cum?.destroy(); renderCum(); });
+  $('tMonth').addEventListener('click', () => { state.cumMonth = !state.cumMonth; state.charts.cum?.destroy(); renderCum(); });
   $('tLast')?.addEventListener('click', (e) => { state.showLast = !state.showLast; e.currentTarget.setAttribute('aria-pressed', state.showLast); tog('last', state.showLast); });
   $('cmpSel').addEventListener('change', (e) => {
     state.compareYear = e.target.value ? Number(e.target.value) : null;
@@ -443,8 +454,11 @@ function renderCum() {
   });
   const fd = M.seasons.find((s) => s.daily);
   $('cumNote').textContent = `מחושב מ-${M.complete.length} עונות, מ-${M.complete[0].y} ועד העונה שעברה. לפני ${fd ? fd.years : ''} יש רק סיכום חודשי, ולכן הקו בתוך כל חודש משוער.`;
-  const p75 = M.p75Cum[M.todayIdx], p25 = M.p25Cum[M.todayIdx];
-  const where = S.total > p75 ? 'מעל הטווח, כלומר עונה גשומה במיוחד עד עכשיו' : S.total < p25 ? 'מתחת לטווח, כלומר עונה שחונה עד עכשיו' : 'בתוך הטווח, כלומר עונה רגילה עד עכשיו';
+  const p75 = P75[M.todayIdx], p25 = P25[M.todayIdx];
+  const nowV = MON ? (M.current.cum[M.todayIdx] ?? 0) - base(M.current.cum) : S.total;
+  const per = MON ? `חודש ${MONTH_NAMES[curM]} גשום` : 'עונה גשומה', perD = MON ? `חודש ${MONTH_NAMES[curM]} שחון` : 'עונה שחונה', perN = MON ? `חודש ${MONTH_NAMES[curM]} רגיל` : 'עונה רגילה';
+  const where = nowV > p75 ? `מעל הטווח, כלומר ${per} במיוחד עד עכשיו` : nowV < p25 ? `מתחת לטווח, כלומר ${perD} עד עכשיו` : `בתוך הטווח, כלומר ${perN} עד עכשיו`;
+  $('cumHint').textContent = `כחול: כמה גשם הצטבר מ-1 ב${MON ? MONTH_NAMES[curM] : 'ספטמבר'} ועד היום. מקווקו: הממוצע של השנים הקודמות. אפור: הטווח שבו היו חצי מהשנים.`;
   $('cumBottom').innerHTML = `הקו הכחול נמצא ${where}.`;
 }
 
