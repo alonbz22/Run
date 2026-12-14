@@ -1,5 +1,5 @@
 // גשם במגן — ממשק המשתמש
-import { quantile, buildModel, summary, facts, trend, seasonCategory, normalSeries, dailyStats, BUCKETS, idxOfDate, SEASON_MONTHS, RAIN_MONTHS, MONTH_NAMES, MONTH_SHORT, MSTART, monthEndIdx, idxToMonthDay, SIGNIFICANT_MM, seasonOf } from './model.js?v=44';
+import { quantile, buildModel, summary, facts, trend, seasonCategory, normalSeries, dailyStats, BUCKETS, idxOfDate, SEASON_MONTHS, RAIN_MONTHS, MONTH_NAMES, MONTH_SHORT, MSTART, monthEndIdx, idxToMonthDay, SIGNIFICANT_MM, seasonOf } from './model.js?v=45';
 
 const $ = (id) => document.getElementById(id);
 const state = { M: null, me: { role: null }, charts: {}, tab: 'home', compareYear: null, showLast: null, showNormal: false, rendered: new Set() };
@@ -226,7 +226,7 @@ function renderKpis() {
       const avgMtd = M.avgCum[t] - (MSTART[m] > 0 ? M.avgCum[MSTART[m] - 1] : 0);
       const v = c.mm[m] || 0, dd = c.days[m] || 0;
       return `<div class="kpi wide-m month">
-      <span class="k-label">הגשם בחודש ${MONTH_NAMES[m]} עד עכשיו</span>
+      <span class="k-label">מתחילת ${MONTH_NAMES[m]}</span>
       <span class="k-value">${fmt(v)}<small>${mmU}${dd ? ` · ${rainDaysW(dd)}` : ''}</small></span>
       <span class="k-sub">ממוצע לאורך השנים עד ${fDate(M.today, false)}: ${fmt(avgMtd)} ${mmU}.<br>בכל חודש ${MONTH_NAMES[m]}: ${fmt(M.avgMonth[m])} ${mmU}.</span>
     </div>`;
