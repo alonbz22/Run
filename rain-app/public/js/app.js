@@ -1,5 +1,5 @@
 // גשם במגן — ממשק המשתמש
-import { buildModel, summary, facts, trend, seasonCategory, normalSeries, dailyStats, BUCKETS, idxOfDate, SEASON_MONTHS, RAIN_MONTHS, MONTH_NAMES, MONTH_SHORT, MSTART, monthEndIdx, idxToMonthDay, SIGNIFICANT_MM, seasonOf } from './model.js?v=39';
+import { buildModel, summary, facts, trend, seasonCategory, normalSeries, dailyStats, BUCKETS, idxOfDate, SEASON_MONTHS, RAIN_MONTHS, MONTH_NAMES, MONTH_SHORT, MSTART, monthEndIdx, idxToMonthDay, SIGNIFICANT_MM, seasonOf } from './model.js?v=40';
 
 const $ = (id) => document.getElementById(id);
 const state = { M: null, me: { role: null }, charts: {}, tab: 'home', compareYear: null, showLast: null, showNormal: false, rendered: new Set() };
@@ -286,7 +286,7 @@ function renderFooter() {
   const M = state.M;
   $('foot').innerHTML = 'התמונות מארכיון הקיבוץ; שם הצלם מופיע ליד כל תמונה כשהוא ידוע.';
   const ios = /iphone|ipad/i.test(navigator.userAgent), standalone = matchMedia('(display-mode: standalone)').matches;
-  $('installHint').textContent = standalone ? '' : ios ? 'טיפ: בספארי לוחצים על כפתור השיתוף ואז "הוספה למסך הבית", וזה נראה כמו אפליקציה.' : 'טיפ: בתפריט הדפדפן בוחרים "הוספה למסך הבית", וזה נראה כמו אפליקציה.';
+  $('installHint').textContent = standalone ? '' : ios ? 'טיפ: בספארי לוחצים על כפתור השיתוף ואז "הוספה למסך הבית", והאתר יופיע כמו אפליקציה.' : 'טיפ: בתפריט הדפדפן בוחרים "הוספה למסך הבית", והאתר יופיע כמו אפליקציה.';
 }
 
 // ---------------------------------------------------------------- charts: common
@@ -512,11 +512,11 @@ function hexAlpha(hex, a) {
 function renderFacts() {
   const M = state.M, F = facts(M), c = M.current, D = dailyStats(M), S = summary(M);
   const cards = [];
-  const card = (ico, title, bottom, body, extra = '') => `<article class="card fact${extra}"><h3>${ico ? window.ico(ico) : ''}${title}</h3>${bottom ? `<p class="bottom">${BL(bottom)}</p>` : ''}${body}</article>`;
+  const card = (ico, title, bottom, body, extra = '') => `<article class="card fact${extra}">${title ? `<h3>${ico ? window.ico(ico) : ''}${title}</h3>` : ''}${bottom ? `<p class="bottom">${BL(bottom)}</p>` : ''}${body}</article>`;
 
   // 1. שיאים
   const wt = F.wettest[0], dr = F.driest[0], wm = F.wettestMonth, md = F.mostDays;
-  cards.push(card('tube', `שיאים מ-${M.complete.length} עונות`, '', `
+  cards.push(card('', '', '', `
     <ol class="rank">
       <li><span class="grow">ממוצע לעונה</span><span class="mm">${fmt0(M.avgTotal)} ${mmU}</span></li>
       <li><span class="grow">העונה הגשומה ביותר: ${esc(wt.label)} <span class="hint">${wt.years}</span></span><span class="mm">${fmt(wt.total)} ${mmU}</span></li>
