@@ -461,3 +461,5 @@ main > section > * + *, .grid2 { margin-top: 0; }
   .sum-hl { background: #2a2210; } .sum-hl b, .gap-big .n { color: #f59e0b; }
   .gap-bar { background: repeating-linear-gradient(-45deg, #2a2210 0 10px, #33290f 10px 20px); color: #f3e3c0; } .gap-bar small { color: #e0b65e; }
 }
+.kib-logo { width: 52px; height: auto; display: block; flex: none; }
+.top-actions { display: flex; align-items: center; gap: 8px; }
