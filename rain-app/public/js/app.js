@@ -221,6 +221,16 @@ function renderKpis() {
       <span class="k-value">${Math.abs(lyD) < SMALL ? `<span class="delta">כמעט זהה</span><small>(${lyD > 0 ? '+' : lyD < 0 ? '−' : ''}${fmt(Math.abs(lyD))} ${mmU})</small>` : `<span class="delta ${lyD >= 0 ? 'up' : 'down'}">${fmt(Math.abs(lyD))}</span><small>${mmU} ${lyD > 0 ? 'יותר' : 'פחות'}</small>`}</span>
       <span class="k-sub">בשנה שעברה עד היום: ${ly.estimated ? 'בערך ' : ''}${fmt(ly.toDate)} ${mmU}. בכל העונה שעברה: ${fmt(ly.total)} ${mmU}.</span>
     </div>` : ''}
+    ${(() => {
+      const t = M.todayIdx, m = idxToMonthDay(t).m, c = M.current;
+      const avgMtd = M.avgCum[t] - (MSTART[m] > 0 ? M.avgCum[MSTART[m] - 1] : 0);
+      const v = c.mm[m] || 0, dd = c.days[m] || 0;
+      return `<div class="kpi wide-m month">
+      <span class="k-label">הגשם בחודש ${MONTH_NAMES[m]} עד עכשיו</span>
+      <span class="k-value">${fmt(v)}<small>${mmU}${dd ? ` · ${rainDaysW(dd)}` : ''}</small></span>
+      <span class="k-sub">ממוצע לאורך השנים עד ${fDate(M.today, false)}: ${fmt(avgMtd)} ${mmU}. בכל חודש ${MONTH_NAMES[m]}: ${fmt(M.avgMonth[m])} ${mmU}.</span>
+    </div>`;
+    })()}
     <div class="kpi">
       <span class="k-label">ימי גשם בעונה הנוכחית</span>
       <span class="k-value">${fmt0(S.rainDays)}<small>${S.rainDays === 1 ? 'יום' : 'ימים'}</small></span>

@@ -503,3 +503,4 @@ main > section > * + *, .grid2 { margin-top: 0; }
 .st-y { writing-mode: vertical-rl; transform: rotate(180deg); height: var(--st-lab); line-height: 1; padding: 0 0 4px; text-align: left; font-size: .68rem; }
 .st-col.cur .st-y { writing-mode: horizontal-tb; transform: none; line-height: 22px; padding: 0; }
 @media (min-width: 760px) { .st-chart { --st-lab: 22px; } .st-y { writing-mode: horizontal-tb; transform: none; line-height: 22px; padding: 0; } }
+@media (min-width: 760px) { .kpi.hero { grid-row: span 3; } .kpi.month { grid-column: span 2; } }
