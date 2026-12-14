@@ -378,3 +378,65 @@ figcaption { font-size: .85rem; color: var(--ink-2); margin-top: 6px; line-heigh
 @media (prefers-reduced-motion: reduce) { .g-water, .g-mark { transition: none; } }
 .nw { white-space: nowrap; }
 .upd:empty { display: none; }
+
+/* =====================================================================
+   רענון עיצובי (לפי חוות דעת מומחי UX ועיצוב)
+   ===================================================================== */
+@font-face { font-family: 'Rubik'; font-style: normal; font-weight: 300 800; font-display: swap; src: url(/fonts/rubik-hebrew.woff2) format('woff2'); unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F; }
+@font-face { font-family: 'Rubik'; font-style: normal; font-weight: 300 800; font-display: swap; src: url(/fonts/rubik-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+:root {
+  --font: "Rubik", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --bg: #f4f7fa; --ink: #0f1b2a; --ink-2: #3d4b5c; --muted: #55657a; --line: #e3e9f0;
+  --accent: #2563eb; --accent-soft: #eaf2fe;
+  --s-current: #2563eb; --s-last: #8b5cf6; --s-avg: #94a3b8; --wet: #6aa8ea; --dry: #d97706;
+  --grid: #edf1f6; --radius: 20px;
+  --shadow: 0 1px 3px rgba(15,27,42,.04), 0 8px 24px rgba(15,27,42,.06);
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0b1220; --surface: #131c2e; --surface-2: #18233a; --ink: #eef2f7; --ink-2: #c4cdd8; --muted: #9aa8b8; --line: #24314a;
+    --accent: #60a5fa; --accent-soft: #172a4a; --s-current: #60a5fa; --s-last: #a78bfa; --wet: #3b82c4; --dry: #f59e0b; --grid: #1c273b; }
+}
+body { font-weight: 400; letter-spacing: 0; }
+.card { border: 0; padding: 20px; }
+main > section > * + *, .grid2 { margin-top: 0; }
+.card-h h2 { font-size: 1.15rem; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.fact h3 { font-size: 1.1rem; font-weight: 600; color: var(--ink); }
+.lic { width: 22px; height: 22px; flex: none; fill: none; stroke: var(--accent); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.hint, .fact .est { font-size: .92rem; color: var(--muted); }
+/* מסקנה: שורת טקסט עם פס צד במקום תיבה */
+.bottom { background: none; padding: 2px 12px 2px 0; padding-inline: 12px 0; border-inline-start: 3px solid var(--accent); border-radius: 0; font-weight: 500; }
+/* כרטיס ראשי: כחול אחיד */
+.kpi.hero { background: #1d4ed8; }
+.kpi { border: 0; border-radius: var(--radius); }
+.kpi .k-value { font-weight: 700; letter-spacing: -.02em; }
+.kpi.hero .k-value { font-size: 3.2rem; }
+.k-verdict { font-weight: 500; }
+/* צ'יפים בלי מסגרת */
+.chip { border: 0; background: #eef2f7; }
+.chip[aria-pressed=true] { background: var(--accent); color: #fff; }
+.chip[aria-pressed=false] { background: #eef2f7; color: var(--ink-2); border: 0; }
+@media (prefers-color-scheme: dark) { .chip, .chip[aria-pressed=false] { background: var(--surface-2); } }
+/* כותרת עליונה: ענן וטיפות */
+.topbar { background: linear-gradient(180deg, #e6f0fd 0%, var(--bg) 100%); border-bottom: 0; }
+@media (prefers-color-scheme: dark) { .topbar { background: linear-gradient(180deg, #13223d 0%, var(--bg) 100%); } }
+.brand .logo { width: 58px; height: 44px; flex: none; }
+.brand .logo .cl { fill: var(--surface); stroke: #7cb8f7; stroke-width: 2.2; }
+.brand .logo .dr { stroke: var(--accent); stroke-width: 2.6; stroke-linecap: round; }
+.brand h1 { font-size: 1.35rem; font-weight: 700; letter-spacing: -.01em; }
+.brand .sub { font-size: .9rem; color: var(--ink-2); }
+/* טיפות כמפריד */
+.drops { display: flex; justify-content: center; gap: 12px; margin: 6px 0; }
+.drops i { width: 8px; height: 11px; background: #93c5fd; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; transform: rotate(180deg); }
+/* כמה גשם יורד בכל חודש: ממוצע מול שיא */
+.mleg { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: .88rem; color: var(--muted); margin-bottom: 12px; }
+.mleg i { display: inline-block; width: 14px; height: 10px; border-radius: 3px; margin-inline-end: 6px; vertical-align: middle; }
+.mrow { display: grid; grid-template-columns: 64px 1fr 40px; grid-template-rows: auto auto; column-gap: 10px; align-items: center; margin-bottom: 10px; }
+.mrow .mn { font-weight: 500; }
+.mrow .mtr { position: relative; height: 14px; }
+.mrow .mtr i { position: absolute; inset-inline-start: 0; top: 0; bottom: 0; border-radius: 4px; }
+.mr { background: #dbe8fb; } .ma { background: var(--s-current); }
+@media (prefers-color-scheme: dark) { .mr { background: #22365a; } }
+.mrow .mv { font-weight: 700; font-variant-numeric: tabular-nums; }
+.mrow .mrec { grid-column: 2 / 4; font-size: .8rem; color: var(--muted); }
+/* לוח הגשם: משבצות גדולות יותר */
+.cal-d, .cal-x { height: 20px !important; border-radius: 4px; }

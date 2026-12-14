@@ -226,6 +226,19 @@ function renderKpis() {
   $('updated').classList.toggle('off', !!state.offline);
 }
 
+// ---------------------------------------------------------------- אייקונים בקו דק (סט אחיד)
+const ICO = {
+  drop: '<path d="M12 3c3.6 5 6.5 8.3 6.5 11.7a6.5 6.5 0 0 1-13 0C5.5 11.3 8.4 8 12 3z"/>',
+  cloud: '<path d="M7 16h10a4 4 0 0 0 .6-8A6 6 0 0 0 6 8.5 3.8 3.8 0 0 0 7 16z"/><path d="M9 19l-1 2M13 19l-1 2M17 19l-1 2"/>',
+  umbrella: '<path d="M12 3v1M3 12a9 9 0 0 1 18 0zM12 12v7a2 2 0 0 0 4 0"/>',
+  tube: '<path d="M9 3h6M10 3v15a2 2 0 0 0 4 0V3"/><path d="M10 12h4"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>',
+  cal: '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  chart: '<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>',
+  camera: '<path d="M4 8h3l2-2h6l2 2h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+};
+window.ico = (k) => `<svg class="lic" viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>`;
+
 // ---------------------------------------------------------------- כרטיס ראשי: המספרים ולצדם מבחנת מד גשם
 function renderGauge(S, verdict, vcls) {
   const M = state.M;
@@ -246,7 +259,6 @@ function renderGauge(S, verdict, vcls) {
         <span class="k-value">${fmt(S.total)}<small>${mmU}</small></span>
         ${verdict ? `<span class="k-verdict ${vcls}">${verdict}</span>` : ''}
         <span class="k-sub">${Math.abs(S.diffToDate) < SMALL ? `כמעט כמו הממוצע לאורך השנים עד ${fDate(M.today, false)}` : `${fmt0(Math.abs(S.diffToDate))} ${mmU} ${S.diffToDate > 0 ? 'יותר' : 'פחות'} מהממוצע לאורך השנים עד ${fDate(M.today, false)}`}</span>
-        <span class="k-sub">כבר ירדו ${fmt0(S.pctOfSeason)}% מהגשם של עונה ממוצעת שלמה</span>
       </div>
     </div>`;
 }
@@ -257,13 +269,16 @@ function renderRecent() {
   if (!list.length) { $('recentList').innerHTML = '<p class="hint">עוד לא נרשמו ימי גשם בעונה הנוכחית.</p>'; return; }
   const max = Math.max(...list.map((d) => d.mm));
   let html = '', month = null;
-  for (const d of list) {
+  const shown = state.recentAll ? list : list.slice(0, 5);
+  for (const d of shown) {
     const m = Number(d.date.slice(5, 7));
     if (m !== month) { month = m; html += `<div class="month-h"><span>${MONTH_NAMES[m]}</span><span class="num">סה"כ ${fmt(c.mm[m])} ${mmU} · ${rainDaysW(c.days[m])}</span></div>`; }
     html += `<div class="day-row"><span class="d">${wdFmt.format(new Date(d.date + 'T12:00:00Z'))}, ${fDate(d.date, false)}</span><span class="v">${fmt(d.mm)} ${mmU}${d.accum > 1 ? ` <small>(${d.accum} ימים)</small>` : ''}</span>
       <span class="bar"><i style="width:${Math.max(2, (100 * d.mm) / max)}%"></i></span>${d.note ? `<span class="n">${esc(d.note)}</span>` : ''}</div>`;
   }
+  if (list.length > 5) html += `<button type="button" class="btn small wide" id="recentMore">${state.recentAll ? 'הצגת פחות' : `כל ימי הגשם בעונה (${list.length})`}</button>`;
   $('recentList').innerHTML = html;
+  $('recentMore')?.addEventListener('click', () => { state.recentAll = !state.recentAll; renderRecent(); });
 }
 
 function renderFooter() {
@@ -465,7 +480,7 @@ function renderSeasons() {
   $('seasonBars').innerHTML = list.slice(0, n).map((s) => seasonRow(M, s, max, s.isCurrent ? ' <small class="hint">(עד כה)</small>' : '')).join('');
   $('trendMore').textContent = state.trendAll ? 'הצגת פחות עונות' : sort === 'year' ? `הצגת כל ${M.complete.length} העונות והעונה הנוכחית` : `הצגת כל ${M.complete.length} העונות`;
   for (const b of document.querySelectorAll('#trendSort .chip')) b.setAttribute('aria-pressed', String(b.dataset.sort === sort));
-  $('trendTitle').textContent = `כמה גשם ירד בכל עונה (${M.complete.length} עונות שהסתיימו)`;
+  $('trendTitle').innerHTML = window.ico('tube') + `כמה גשם ירד בכל עונה (${M.complete.length} עונות שהסתיימו)`;
   const last10 = M.complete.slice(-10), avg10 = last10.reduce((a, s) => a + s.total, 0) / last10.length;
   const diff = avg10 - M.avgTotal;
   const wt = [...M.complete].sort((a, b) => b.total - a.total)[0], dr = [...M.complete].sort((a, b) => a.total - b.total)[0];
@@ -496,11 +511,11 @@ function hexAlpha(hex, a) {
 function renderFacts() {
   const M = state.M, F = facts(M), c = M.current, D = dailyStats(M), S = summary(M);
   const cards = [];
-  const card = (ico, title, bottom, body, extra = '') => `<article class="card fact${extra}"><h3>${title}</h3>${bottom ? `<p class="bottom">${BL(bottom)}</p>` : ''}${body}</article>`;
+  const card = (ico, title, bottom, body, extra = '') => `<article class="card fact${extra}"><h3>${ico ? window.ico(ico) : ''}${title}</h3>${bottom ? `<p class="bottom">${BL(bottom)}</p>` : ''}${body}</article>`;
 
   // 1. שיאים
   const wt = F.wettest[0], dr = F.driest[0], wm = F.wettestMonth, md = F.mostDays;
-  cards.push(card('🏆', `שיאים מ-${M.complete.length} עונות`, '', `
+  cards.push(card('tube', `שיאים מ-${M.complete.length} עונות`, '', `
     <ol class="rank">
       <li><span class="grow">ממוצע לעונה</span><span class="mm">${fmt0(M.avgTotal)} ${mmU}</span></li>
       <li><span class="grow">העונה הגשומה ביותר: ${esc(wt.label)} <span class="hint">${wt.years}</span></span><span class="mm">${fmt(wt.total)} ${mmU}</span></li>
@@ -515,22 +530,22 @@ function renderFacts() {
   // חודשי החורף: ממוצע, השנה הגשומה והשחונה בכל חודש
   {
     const yr = (s, m) => (m >= 9 ? s.y : s.y + 1);
-    const maxAvg = Math.max(...RAIN_MONTHS.map((m) => M.avgMonth[m]));
-    const rows = RAIN_MONTHS.map((m) => {
-      const byMm = [...M.complete].sort((a, b) => b.mm[m] - a.mm[m]);
-      const top = byMm[0];
-      return `<div class="trow"><span class="tl">${MONTH_NAMES[m]}</span><span class="tv">${fmt(M.avgMonth[m])} ${mmU}</span>
-        <span class="tb"><i style="width:${(100 * M.avgMonth[m]) / maxAvg}%;background:${css('--s-current')}"></i></span>
-        <span class="ts">הכי הרבה: <b>${fmt(top.mm[m])} ${mmU}</b> ב-${yr(top, m)}</span></div>`;
+    const tops = RAIN_MONTHS.map((m) => [...M.complete].sort((a, b) => b.mm[m] - a.mm[m])[0]);
+    const maxRec = Math.max(...tops.map((t, k) => t.mm[RAIN_MONTHS[k]]));
+    const rows = RAIN_MONTHS.map((m, k) => {
+      const top = tops[k], a = M.avgMonth[m], r = top.mm[m];
+      return `<div class="mrow"><span class="mn">${MONTH_NAMES[m]}</span>
+        <span class="mtr"><i class="mr" style="width:${(100 * r) / maxRec}%"></i><i class="ma" style="width:${Math.max(0.8, (100 * a) / maxRec)}%"></i></span>
+        <span class="mv">${fmt(a)}</span><span class="mrec">שיא ${fmt(r)} · ${yr(top, m)}</span></div>`;
     }).join('');
-    cards.push(card('📆', 'כמה גשם יורד בכל חודש', '', `<p class="est" style="margin-top:0">המספר ליד כל חודש הוא הממוצע לאורך השנים (מאז ${M.complete[0].y}). מתחת: השנה שבה נמדד הכי הרבה גשם באותו חודש.</p>${rows}`));
+    cards.push(card('cal', 'כמה גשם יורד בכל חודש', '', `<div class="mleg"><span><i class="ma"></i>ממוצע לאורך השנים (מ"מ)</span><span><i class="mr"></i>השיא באותו חודש</span></div>${rows}`));
   }
 
   // 2. היום הגשום ביותר
   if (F.recordDay) {
     // השיא הגבוה ביותר מלפני השיא הנוכחי (מהשיאים העונתיים שהמודד רשם מאז 1951)
     const prevRec = M.complete.filter((x) => x.maxMm != null && x.y < F.recordDay.y).sort((a, b) => b.maxMm - a.maxMm)[0];
-    cards.push(card('⛈️', 'היום הגשום ביותר', '', `
+    cards.push(card('cloud', 'היום הגשום ביותר', '', `
       <div class="vs one">
         <div><div class="t">היום הגשום ביותר מאז ${M.complete[0].y}</div><div class="big">${fmt(F.recordDay.mm)}<small> ${mmU}</small></div><div class="s">${fDate(F.recordDay.date)}</div>${prevRec ? `<div class="s">השיא הקודם: ${fmt(prevRec.maxMm)} ${mmU}, בעונת ${heb(prevRec)}</div>` : ''}</div>
       </div>
@@ -551,13 +566,13 @@ function renderFacts() {
     const sumTxt = summer.length
       ? summer.map(({ s: x, m }) => { const dd = daysOf(x, m); return `ב${MONTH_NAMES[m]} ${yr(x, m)} ירדו ${fmt(x.mm[m])} ${mmU}${dd.length ? ` (${dd.length === 1 ? `ב-${dd[0]} ב${MONTH_NAMES[m]}` : `ב-${dd.slice(0, -1).join(', ')} וב-${dd.at(-1)} ב${MONTH_NAMES[m]}`})` : ''}`; }).join('; ') + `. ${summer.length === 1 ? 'זו הפעם היחידה' : 'רק בפעמים האלה'} שנמדד גשם ביוני, ביולי או באוגוסט.`
       : 'ביוני, ביולי ובאוגוסט לא נמדד גשם אף פעם.';
-    cards.push(card('🌞', 'האם יורד גשם בקיץ?', `במאי ירד גשם ב-${may.length} מתוך ${past.length} השנים, ובדרך כלל רק טיפות. הכי הרבה: ${fmt(mayMax.mm[5])} ${mmU} במאי ${yr(mayMax, 5)}. ${sumTxt}`, ''));
+    cards.push(card('sun', 'האם יורד גשם בקיץ?', `במאי ירד גשם ב-${may.length} מתוך ${past.length} השנים, ובדרך כלל רק טיפות. הכי הרבה: ${fmt(mayMax.mm[5])} ${mmU} במאי ${yr(mayMax, 5)}. ${sumTxt}`, ''));
   }
 
   // 5. ההפסקה הארוכה ביותר בגשמים
   if (D) {
     const g = D.recordGap;
-    cards.push(card('☀️', 'ההפסקה הארוכה ביותר בגשמים', `${g.gap.len} ימים בלי טיפת גשם באמצע החורף, בעונת ${heb(g.s)}: מ-${fDate(g.gap.from, false)} ועד ${fDate(g.gap.to)}.`, ''));
+    cards.push(card('umbrella', 'ההפסקה הארוכה ביותר בגשמים', `${g.gap.len} ימים בלי טיפת גשם באמצע החורף, בעונת ${heb(g.s)}: מ-${fDate(g.gap.from, false)} ועד ${fDate(g.gap.to)}.`, ''));
   }
 
   // 7. שנים דומות
@@ -565,7 +580,7 @@ function renderFacts() {
     const need = Math.max(0, M.avgTotal - c.total);
     const pctAbove = S.similar ? Math.round((100 * S.similarAbove) / S.similar) : 0;
     const runTxt = F.run.len >= 2 ? `<p>לפני העונה הנוכחית היו <b>${F.run.len} עונות ברצף ${F.run.below ? 'מתחת' : 'מעל'} לממוצע</b>.</p>` : '';
-    cards.push(card('🔭', 'מה קרה בשנים שהתחילו כמו העונה הנוכחית', S.similar ? `${S.similarAbove === S.similar ? `בעבר, ${S.similar === 1 ? 'העונה היחידה' : `כל ${S.similar} העונות`} שהתחילו גשומות כמו העונה הנוכחית ${S.similar === 1 ? 'הסתיימה' : 'הסתיימו'} מעל הממוצע` : S.similarAbove === 0 ? `בעבר, אף אחת מ-${S.similar} העונות שהתחילו כמו העונה הנוכחית לא הסתיימה מעל הממוצע` : `בעבר, ${pctAbove >= 70 ? 'רוב' : pctAbove >= 40 ? 'חלק' : 'מיעוט'} העונות שהתחילו כמו העונה הנוכחית (${S.similarAbove} מתוך ${S.similar}) הסתיימו מעל הממוצע`}. זה סימן, לא הבטחה.` : '', `
+    cards.push(card('chart', 'מה קרה בשנים שהתחילו כמו העונה הנוכחית', S.similar ? `${S.similarAbove === S.similar ? `בעבר, ${S.similar === 1 ? 'העונה היחידה' : `כל ${S.similar} העונות`} שהתחילו גשומות כמו העונה הנוכחית ${S.similar === 1 ? 'הסתיימה' : 'הסתיימו'} מעל הממוצע` : S.similarAbove === 0 ? `בעבר, אף אחת מ-${S.similar} העונות שהתחילו כמו העונה הנוכחית לא הסתיימה מעל הממוצע` : `בעבר, ${pctAbove >= 70 ? 'רוב' : pctAbove >= 40 ? 'חלק' : 'מיעוט'} העונות שהתחילו כמו העונה הנוכחית (${S.similarAbove} מתוך ${S.similar}) הסתיימו מעל הממוצע`}. זה סימן, לא הבטחה.` : '', `
       ${runTxt}`));
   }
 
@@ -588,7 +603,8 @@ function renderCalendar() {
 function drawCalendar() {
   const M = state.M, s = M.byYear.get(Number($('calSeason').value)) || M.current;
   const by = new Map(s.daily.map((d) => [d.date, d]));
-  const months = RAIN_MONTHS.concat(s.mm[6] > 0 ? [6] : []);
+  const curMi = SEASON_MONTHS.indexOf(idxToMonthDay(M.todayIdx).m);
+  const months = RAIN_MONTHS.concat(s.mm[6] > 0 ? [6] : []).filter((m) => !s.isCurrent || SEASON_MONTHS.indexOf(m) <= curMi);
   const lvl = (mm) => (mm <= 0 ? 0 : mm < 1 ? 1 : mm < 5 ? 2 : mm < 10 ? 3 : mm < 20 ? 4 : mm < 40 ? 5 : 6);
   const ym = months.map((m) => { const y = m >= 9 ? s.y : s.y + 1; return { m, y, n: new Date(Date.UTC(y, m, 0)).getUTCDate() }; });
   // עמודה לכל חודש (מימין לשמאל: ספטמבר ← מאי), שורה לכל יום

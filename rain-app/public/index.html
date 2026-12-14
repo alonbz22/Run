@@ -18,9 +18,10 @@
   <script src="/js/app.js?v=32" type="module"></script>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3c3.6 5 6.5 8.3 6.5 11.7a6.5 6.5 0 0 1-13 0C5.5 11.3 8.4 8 12 3z"/></symbol><symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 16h10a4 4 0 0 0 .6-8A6 6 0 0 0 6 8.5 3.8 3.8 0 0 0 7 16z"/><path d="M9 19l-1 2M13 19l-1 2M17 19l-1 2"/></symbol><symbol id="i-umbrella" viewBox="0 0 24 24"><path d="M12 3v1M3 12a9 9 0 0 1 18 0zM12 12v7a2 2 0 0 0 4 0"/></symbol><symbol id="i-tube" viewBox="0 0 24 24"><path d="M9 3h6M10 3v15a2 2 0 0 0 4 0V3"/><path d="M10 12h4"/></symbol><symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></symbol><symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-2h6l2 2h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol></svg>
   <header class="topbar">
     <div class="brand">
-      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3c5 7 9 11.5 9 16.2A9 9 0 0 1 7 19.2C7 14.5 11 10 16 3z" fill="currentColor"/></svg>
+      <svg class="logo" viewBox="0 0 64 48" aria-hidden="true"><path class="cl" d="M17 30h30a9 9 0 0 0 1-17.9A13 13 0 0 0 23.5 13 9 9 0 0 0 17 30z"/><g class="dr"><path d="M24 36l-2.5 6M33 36l-2.5 6M42 36l-2.5 6"/></g></svg>
       <div>
         <h1>גשם בקיבוץ מגן</h1>
         <p class="sub" id="seasonTitle">&nbsp;</p>
@@ -68,7 +69,7 @@
       <div class="kpis" id="kpis"></div>
       <article class="card">
         <header class="card-h">
-          <h2>הגשם המצטבר בעונה הנוכחית</h2>
+          <h2><svg class="lic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chart"/></svg>הגשם המצטבר בעונה הנוכחית</h2>
           <p class="bottom" id="cumBottom"></p>
           <p class="hint">כחול: כמה גשם הצטבר מ-1 בספטמבר ועד היום. מקווקו: הממוצע של השנים הקודמות. אפור: הטווח שבו היו חצי מהשנים.</p>
         </header>
@@ -77,11 +78,12 @@
         <p class="note" id="cumNote"></p>
       </article>
       <article class="card">
-        <header class="card-h"><h2>ימי הגשם בעונה הנוכחית</h2></header>
+        <header class="card-h"><h2><svg class="lic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-drop"/></svg>ימי הגשם בעונה הנוכחית</h2></header>
         <div id="recentList" class="day-list"></div>
       </article>
+      <div class="drops" aria-hidden="true"><i></i><i></i><i></i></div>
       <article class="card">
-        <header class="card-h"><h2>מאלבום הגשם של מגן</h2><p class="hint">לחצו על תמונה להגדלה.</p></header>
+        <header class="card-h"><h2><svg class="lic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-camera"/></svg>מאלבום הגשם של מגן</h2><p class="hint">לחצו על תמונה להגדלה.</p></header>
         <div class="gallery" id="gallery"></div>
       </article>
     </section>
@@ -89,18 +91,18 @@
     <!-- ===== גרפים ===== -->
     <section class="panel" id="tab-charts" role="tabpanel" hidden>
       <article class="card">
-        <header class="card-h"><h2>חודש אחר חודש</h2><p class="bottom" id="monthBottom"></p><p class="hint">כחול: העונה הנוכחית. כתום: שנה שעברה. פס בהיר ברקע: הממוצע לחודש.</p></header>
+        <header class="card-h"><h2><svg class="lic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cloud"/></svg>חודש אחר חודש</h2><p class="bottom" id="monthBottom"></p><p class="hint">כחול: העונה הנוכחית. סגול: שנה שעברה. פס בהיר ברקע: הממוצע לחודש.</p></header>
         <div class="chart"><canvas id="monthChart" role="img" aria-label="השוואת חודשים"></canvas></div>
       </article>
       <article class="card" id="calCard">
-        <header class="card-h"><h2>לוח הגשם</h2><p class="bottom" id="calBottom"></p><p class="hint">כל ריבוע הוא יום. צבע כהה יותר = יותר גשם. לחצו על ריבוע לפרטים.</p></header>
+        <header class="card-h"><h2><svg class="lic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cal"/></svg>לוח הגשם</h2><p class="bottom" id="calBottom"></p><p class="hint">כל ריבוע הוא יום. צבע כהה יותר = יותר גשם. לחצו על ריבוע לפרטים.</p></header>
         <select id="calSeason" aria-label="בחירת עונה" class="small-select"></select>
         <div class="cal-key" aria-label="מקרא: מ״מ ביום"><span><i class="cal-d l0"></i>0</span><span><i class="cal-d l1"></i>עד 1</span><span><i class="cal-d l2"></i>1–5</span><span><i class="cal-d l3"></i>5–10</span><span><i class="cal-d l4"></i>10–20</span><span><i class="cal-d l5"></i>20–40</span><span><i class="cal-d l6"></i>40+</span><span class="hint">מ"מ ביום</span></div>
         <p class="note cal-info" id="calInfo" role="status"></p>
         <div class="cal" id="calGrid"></div>
       </article>
       <article class="card">
-        <header class="card-h"><h2 id="trendTitle">כמה גשם ירד בכל עונה</h2><p class="bottom" id="trendBottom"></p>
+        <header class="card-h"><h2 id="trendTitle"><svg class="lic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-tube"/></svg>כמה גשם ירד בכל עונה</h2><p class="bottom" id="trendBottom"></p>
           <p class="hint">כחול: יותר מהממוצע. אדום: פחות. הקו הדק: הממוצע.</p></header>
         <div class="seg" role="group" aria-label="סדר התצוגה" id="trendSort">
           <button type="button" class="chip" data-sort="year" aria-pressed="true">לפי שנים</button>
@@ -110,7 +112,7 @@
         <button type="button" class="btn small wide" id="trendMore">הצגת כל העונות</button>
       </article>
       <article class="card">
-        <header class="card-h"><h2>ממוצע לפי עשור</h2><p class="bottom" id="decBottom"></p><p class="hint">ממוצע לעונה בכל עשור. הקו הדק: הממוצע של כל השנים.</p></header>
+        <header class="card-h"><h2><svg class="lic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-umbrella"/></svg>ממוצע לפי עשור</h2><p class="bottom" id="decBottom"></p><p class="hint">ממוצע לעונה בכל עשור. הקו הדק: הממוצע של כל השנים.</p></header>
         <div id="decades" class="bars"></div>
         <figure class="inline-photo" id="decPhoto"></figure>
       </article>
@@ -124,7 +126,7 @@
     <!-- ===== טבלה ===== -->
     <section class="panel" id="tab-table" role="tabpanel" hidden>
       <article class="card">
-        <header class="card-h"><h2>כל הנתונים</h2><p class="hint">בחרו מה להציג. כל הכמויות במ"מ.</p></header>
+        <header class="card-h"><h2><svg class="lic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cal"/></svg>כל הנתונים</h2><p class="hint">בחרו מה להציג. כל הכמויות במ"מ.</p></header>
         <div class="seg" role="group" aria-label="סוג התצוגה" id="tblView">
           <button type="button" class="chip" data-v="total" aria-pressed="true">סך הכול לעונה</button>
           <button type="button" class="chip" data-v="month" aria-pressed="false">לפי חודש</button>
