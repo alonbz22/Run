@@ -228,7 +228,7 @@ function renderKpis() {
       return `<div class="kpi wide-m month">
       <span class="k-label">הגשם בחודש ${MONTH_NAMES[m]} עד עכשיו</span>
       <span class="k-value">${fmt(v)}<small>${mmU}${dd ? ` · ${rainDaysW(dd)}` : ''}</small></span>
-      <span class="k-sub">ממוצע לאורך השנים עד ${fDate(M.today, false)}: ${fmt(avgMtd)} ${mmU}. בכל חודש ${MONTH_NAMES[m]}: ${fmt(M.avgMonth[m])} ${mmU}.</span>
+      <span class="k-sub">ממוצע לאורך השנים עד ${fDate(M.today, false)}: ${fmt(avgMtd)} ${mmU}.<br>בכל חודש ${MONTH_NAMES[m]}: ${fmt(M.avgMonth[m])} ${mmU}.</span>
     </div>`;
     })()}
     <div class="kpi">
