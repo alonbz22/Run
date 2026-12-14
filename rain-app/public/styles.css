@@ -404,7 +404,6 @@ main > section > * + *, .grid2 { margin-top: 0; }
 /* מסקנה: שורת טקסט עם פס צד במקום תיבה */
 .bottom { background: none; padding: 2px 12px 2px 0; padding-inline: 12px 0; border-inline-start: 3px solid var(--accent); border-radius: 0; font-weight: 500; }
 /* כרטיס ראשי: כחול אחיד */
-.kpi.hero { background: var(--accent); }
 .kpi { border: 0; border-radius: var(--radius); }
 .kpi .k-value { font-weight: 700; letter-spacing: -.02em; }
 .kpi.hero .k-value { font-size: 3.2rem; }
