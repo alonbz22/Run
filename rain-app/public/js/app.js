@@ -1,5 +1,5 @@
 // גשם במגן — ממשק המשתמש
-import { buildModel, summary, facts, trend, seasonCategory, normalSeries, dailyStats, BUCKETS, idxOfDate, SEASON_MONTHS, RAIN_MONTHS, MONTH_NAMES, MONTH_SHORT, MSTART, monthEndIdx, idxToMonthDay, SIGNIFICANT_MM, seasonOf } from './model.js?v=36';
+import { buildModel, summary, facts, trend, seasonCategory, normalSeries, dailyStats, BUCKETS, idxOfDate, SEASON_MONTHS, RAIN_MONTHS, MONTH_NAMES, MONTH_SHORT, MSTART, monthEndIdx, idxToMonthDay, SIGNIFICANT_MM, seasonOf } from './model.js?v=37';
 
 const $ = (id) => document.getElementById(id);
 const state = { M: null, me: { role: null }, charts: {}, tab: 'home', compareYear: null, showLast: null, showNormal: false, rendered: new Set() };
@@ -260,7 +260,8 @@ function renderGauge(S, verdict, vcls) {
         ${verdict ? `<span class="k-verdict ${vcls}">${verdict}</span>` : ''}
         <span class="k-sub">${Math.abs(S.diffToDate) < SMALL ? `כמעט כמו הממוצע לאורך השנים עד ${fDate(M.today, false)}` : `${fmt0(Math.abs(S.diffToDate))} ${mmU} ${S.diffToDate > 0 ? 'יותר' : 'פחות'} מהממוצע לאורך השנים עד ${fDate(M.today, false)}`}</span>
       </div>
-    </div>`;
+    </div>
+    <a class="radar-btn" href="https://www.weather2day.co.il/%D7%9E%D7%9B%D7%9D-%D7%92%D7%A9%D7%9D" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12l6-6"/></svg>מכ"ם גשם עכשיו<span aria-hidden="true">↗</span></a>`;
 }
 
 function renderRecent() {
@@ -563,16 +564,22 @@ function renderFacts() {
     for (const x of past) for (const m of [6, 7, 8]) if (x.mm[m] > 0) summer.push({ s: x, m });
     const yr = (x, m) => (m >= 9 ? x.y : x.y + 1);
     const daysOf = (x, m) => (x.daily || []).filter((d) => Number(d.date.slice(5, 7)) === m).map((d) => Number(d.date.slice(8, 10)));
-    const sumTxt = summer.length
-      ? summer.map(({ s: x, m }) => { const dd = daysOf(x, m); return `ב${MONTH_NAMES[m]} ${yr(x, m)} ירדו ${fmt(x.mm[m])} ${mmU}${dd.length ? ` (${dd.length === 1 ? `ב-${dd[0]} ב${MONTH_NAMES[m]}` : `ב-${dd.slice(0, -1).join(', ')} וב-${dd.at(-1)} ב${MONTH_NAMES[m]}`})` : ''}`; }).join('; ') + `. ${summer.length === 1 ? 'זו הפעם היחידה' : 'רק בפעמים האלה'} שנמדד גשם ביוני, ביולי או באוגוסט.`
-      : 'ביוני, ביולי ובאוגוסט לא נמדד גשם אף פעם.';
-    cards.push(card('sun', 'האם יורד גשם בקיץ?', `במאי ירד גשם ב-${may.length} מתוך ${past.length} השנים, ובדרך כלל רק טיפות. הכי הרבה: ${fmt(mayMax.mm[5])} ${mmU} במאי ${yr(mayMax, 5)}. ${sumTxt}`, ''));
+    const sumBig = summer.length === 0 ? 'אף פעם' : summer.length === 1 ? 'פעם אחת' : `${summer.length} פעמים`;
+    const tiles = summer.slice(0, 2).map(({ s: x, m }) => { const dd = daysOf(x, m); return `<div><span class="k">${MONTH_NAMES[m]} ${yr(x, m)}</span><span class="v">${fmt(x.mm[m])} ${mmU}</span>${dd.length ? `<span class="s">${dd.length === 1 ? `ב-${dd[0]} ב${MONTH_NAMES[m]}` : `ב-${dd.slice(0, -1).join(', ')} וב-${dd.at(-1)} ב${MONTH_NAMES[m]}`}</span>` : ''}</div>`; });
+    tiles.push(`<div><span class="k">מאי</span><span class="v">${may.length} מתוך ${past.length}</span><span class="s">שנים עם גשם, בדרך כלל טיפות. הכי הרבה: ${fmt(mayMax.mm[5])} ${mmU} ב-${yr(mayMax, 5)}</span></div>`);
+    cards.push(card('sun', 'האם יורד גשם בקיץ?', '', `<div class="sum-hl"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><div><b>${sumBig}</b><span>ב-${past.length} שנים ירד גשם בקיץ (יוני–אוגוסט)</span></div></div><div class="sum-pair">${tiles.join('')}</div>`));
   }
 
   // 5. ההפסקה הארוכה ביותר בגשמים
   if (D) {
     const g = D.recordGap;
-    cards.push(card('umbrella', 'ההפסקה הארוכה ביותר בגשמים', `${g.gap.len} ימים בלי טיפת גשם באמצע החורף, בעונת ${heb(g.s)}: מ-${fDate(g.gap.from, false)} ועד ${fDate(g.gap.to)}.`, ''));
+    const dl = g.s.daily || [];
+    const lastRain = [...dl].reverse().find((d) => d.date < g.gap.from)?.date;
+    const nextRain = dl.find((d) => d.date > g.gap.to)?.date;
+    const dropI = '<svg class="gdrop" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3.5 4.6 6 8 6 11a6 6 0 0 1-12 0c0-3 2.5-6.4 6-11z"/></svg>';
+    cards.push(card('umbrella', 'ההפסקה הארוכה ביותר בגשמים', '', `<div class="gap-big"><span class="n">${g.gap.len}</span><span>ימים רצופים בלי טיפת גשם, באמצע החורף</span></div>
+      <div class="gap-bar"><span>${dropI}${fDate(lastRain || g.gap.from, false)}<small>גשם אחרון</small></span><span>${nextRain ? `${fDate(nextRain, false)}${dropI}<small>הגשם חזר</small>` : `${fDate(g.gap.to, false)}<small>סוף החורף</small>`}</span></div>
+      <p class="hint">עונת ${heb(g.s)}. בחורף ממוצע ההפסקה הארוכה ביותר היא כ-${fmt0(D.avgGap)} ימים.</p>`));
   }
 
   // 7. שנים דומות

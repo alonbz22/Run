@@ -437,3 +437,27 @@ main > section > * + *, .grid2 { margin-top: 0; }
 .mrow .mrec { grid-column: 2 / 4; font-size: .8rem; color: var(--muted); }
 /* לוח הגשם: משבצות גדולות יותר */
 .cal-d, .cal-x { height: 20px !important; border-radius: 4px; }
+/* כפתור מכ"ם בכרטיס הראשי */
+.radar-btn { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; align-self: flex-start; background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.4); border-radius: 99px; padding: 10px 18px; min-height: 44px; color: #fff; font-weight: 500; text-decoration: none; }
+.radar-btn:hover { background: rgba(255,255,255,.25); }
+.radar-btn svg { width: 20px; height: 20px; fill: none; stroke: #fff; stroke-width: 1.7; stroke-linecap: round; }
+.kpi.gauge { display: flex; flex-direction: column; }
+/* האם יורד גשם בקיץ */
+.sum-hl { display: flex; gap: 14px; align-items: center; background: #fff7e6; border-radius: 16px; padding: 14px 16px; }
+.sum-hl svg { width: 48px; height: 48px; flex: none; fill: none; stroke: #d97706; stroke-width: 1.7; stroke-linecap: round; }
+.sum-hl b { display: block; font-size: 1.8rem; color: #b45309; line-height: 1.2; }
+.sum-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.sum-pair div { background: var(--surface-2); border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; }
+.sum-pair .k { font-size: .82rem; color: var(--muted); }
+.sum-pair .v { font-size: 1.25rem; font-weight: 700; color: var(--accent); }
+.sum-pair .s { font-size: .8rem; color: var(--muted); }
+/* ההפסקה הארוכה ביותר */
+.gap-big { display: flex; align-items: center; gap: 12px; }
+.gap-big .n { font-size: 3.6rem; font-weight: 700; color: #b45309; line-height: 1; }
+.gap-bar { display: flex; justify-content: space-between; align-items: center; margin: 14px 0 8px; min-height: 56px; padding: 6px 12px; border-radius: 14px; background: repeating-linear-gradient(-45deg, #fff1d6 0 10px, #ffe7b8 10px 20px); font-size: .9rem; color: #3b2a07; }
+.gap-bar small { display: block; color: #8a5a00; font-size: .8rem; }
+.gdrop { width: 14px; height: 14px; fill: var(--s-current); vertical-align: -2px; margin-inline: 3px; }
+@media (prefers-color-scheme: dark) {
+  .sum-hl { background: #2a2210; } .sum-hl b, .gap-big .n { color: #f59e0b; }
+  .gap-bar { background: repeating-linear-gradient(-45deg, #2a2210 0 10px, #33290f 10px 20px); color: #f3e3c0; } .gap-bar small { color: #e0b65e; }
+}
