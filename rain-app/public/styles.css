@@ -387,14 +387,12 @@ figcaption { font-size: .85rem; color: var(--ink-2); margin-top: 6px; line-heigh
 :root {
   --font: "Rubik", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
   --bg: #f4f7fa; --ink: #0f1b2a; --ink-2: #3d4b5c; --muted: #55657a; --line: #e3e9f0;
-  --accent: #2563eb; --accent-soft: #eaf2fe;
-  --s-current: #2563eb; --s-last: #8b5cf6; --s-avg: #94a3b8; --wet: #6aa8ea; --dry: #d97706;
   --grid: #edf1f6; --radius: 20px;
   --shadow: 0 1px 3px rgba(15,27,42,.04), 0 8px 24px rgba(15,27,42,.06);
 }
 @media (prefers-color-scheme: dark) {
   :root { --bg: #0b1220; --surface: #131c2e; --surface-2: #18233a; --ink: #eef2f7; --ink-2: #c4cdd8; --muted: #9aa8b8; --line: #24314a;
-    --accent: #60a5fa; --accent-soft: #172a4a; --s-current: #60a5fa; --s-last: #a78bfa; --wet: #3b82c4; --dry: #f59e0b; --grid: #1c273b; }
+    --grid: #1c273b; }
 }
 body { font-weight: 400; letter-spacing: 0; }
 .card { border: 0; padding: 20px; }
@@ -406,14 +404,14 @@ main > section > * + *, .grid2 { margin-top: 0; }
 /* מסקנה: שורת טקסט עם פס צד במקום תיבה */
 .bottom { background: none; padding: 2px 12px 2px 0; padding-inline: 12px 0; border-inline-start: 3px solid var(--accent); border-radius: 0; font-weight: 500; }
 /* כרטיס ראשי: כחול אחיד */
-.kpi.hero { background: #1d4ed8; }
+.kpi.hero { background: var(--accent); }
 .kpi { border: 0; border-radius: var(--radius); }
 .kpi .k-value { font-weight: 700; letter-spacing: -.02em; }
 .kpi.hero .k-value { font-size: 3.2rem; }
 .k-verdict { font-weight: 500; }
 /* צ'יפים בלי מסגרת */
 .chip { border: 0; background: #eef2f7; }
-.chip[aria-pressed=true] { background: var(--accent); color: #fff; }
+.chip[aria-pressed=true] { background: var(--accent-soft); color: var(--ink); }
 .chip[aria-pressed=false] { background: #eef2f7; color: var(--ink-2); border: 0; }
 @media (prefers-color-scheme: dark) { .chip, .chip[aria-pressed=false] { background: var(--surface-2); } }
 /* כותרת עליונה: ענן וטיפות */
