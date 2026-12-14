@@ -504,3 +504,4 @@ main > section > * + *, .grid2 { margin-top: 0; }
 .st-col.cur .st-y { writing-mode: horizontal-tb; transform: none; line-height: 22px; padding: 0; }
 @media (min-width: 760px) { .st-chart { --st-lab: 22px; } .st-y { writing-mode: horizontal-tb; transform: none; line-height: 22px; padding: 0; } }
 @media (min-width: 760px) { .kpi.hero { grid-row: span 3; } .kpi.month { grid-column: span 2; } }
+.bottom:empty { display: none; }
