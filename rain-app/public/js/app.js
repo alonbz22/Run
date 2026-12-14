@@ -1,5 +1,5 @@
 // גשם במגן — ממשק המשתמש
-import { buildModel, summary, facts, trend, seasonCategory, normalSeries, dailyStats, BUCKETS, idxOfDate, SEASON_MONTHS, RAIN_MONTHS, MONTH_NAMES, MONTH_SHORT, MSTART, monthEndIdx, idxToMonthDay, SIGNIFICANT_MM, seasonOf } from './model.js?v=40';
+import { buildModel, summary, facts, trend, seasonCategory, normalSeries, dailyStats, BUCKETS, idxOfDate, SEASON_MONTHS, RAIN_MONTHS, MONTH_NAMES, MONTH_SHORT, MSTART, monthEndIdx, idxToMonthDay, SIGNIFICANT_MM, seasonOf } from './model.js?v=41';
 
 const $ = (id) => document.getElementById(id);
 const state = { M: null, me: { role: null }, charts: {}, tab: 'home', compareYear: null, showLast: null, showNormal: false, rendered: new Set() };
@@ -64,14 +64,23 @@ async function loadData() {
   if (state.wantEdit && state.me.role === 'editor') { state.wantEdit = false; selectTab('edit'); }
 }
 
-const MUDAD = /(^|[?&#])mudad\b/.test(location.search.slice(1) + '#' + location.hash.slice(1));
+// The rain-gauge reader opens the app once with ?mudad. The marker is removed from the address bar right away,
+// so a link copied from the browser is always the public one. After a successful login this device remembers the reader.
+const MUDAD_URL = /(^|[?&#])mudad\b/.test(location.search.slice(1) + '#' + location.hash.slice(1));
+const MUDAD_DEVICE = (() => { try { return localStorage.getItem('mudad') === '1'; } catch { return false; } })();
+const MUDAD = MUDAD_URL || MUDAD_DEVICE;
+if (MUDAD_URL) {
+  const u = new URL(location.href);
+  u.searchParams.delete('mudad');
+  const h = u.hash.replace(/(^#|&)mudad\b/, '$1').replace(/^#&/, '#');
+  history.replaceState(history.state, '', u.pathname + u.search + (h === '#' ? '' : h));
+}
 
 function renderAuth() {
   const editor = state.me.role === 'editor';
   $('editTabBtn').hidden = !editor;
   // The login link is shown only to the rain-gauge reader, who opens the app with ?mudad in the address.
   $('loginBtn').hidden = editor || !MUDAD;
-  if (MUDAD && !editor && !state.askedLogin) { state.askedLogin = true; $('loginErr').textContent = ''; $('loginDialog').showModal(); }
   $('logoutBtn').hidden = !editor;
   $('who').hidden = !editor;
   $('who').textContent = editor ? `מודד: ${state.me.user}` : '';
@@ -906,6 +915,7 @@ function wire() {
     try {
       const r = await api('/api/auth/login', { method: 'POST', body: JSON.stringify({ username: $('loginUser').value, password: $('loginPass').value }) });
       state.me = { ...state.me, role: r.role, user: r.user };
+      try { localStorage.setItem('mudad', '1'); } catch {}
       $('loginPass').value = '';
       dlg.close();
       const keep = state.tab === 'edit' ? { d: $('entryDate').value, mm: $('entryMm').value, n: $('entryNote').value } : null;
