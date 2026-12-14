@@ -1,4 +1,4 @@
-// גשם בקיבוץ מגן — שרת (Cloudflare Worker + D1)
+// גשם במגן — שרת (Cloudflare Worker + D1)
 // כל ההרשאות נאכפות כאן, בצד השרת: צופה יכול רק לקרוא; רק משתמש "עורך" מחובר יכול לכתוב.
 
 import { hebrewYearLabel } from './hebrew.js';
