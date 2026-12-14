@@ -1,5 +1,5 @@
 // גשם בקיבוץ מגן — ממשק המשתמש
-import { buildModel, summary, facts, trend, seasonCategory, normalSeries, dailyStats, BUCKETS, idxOfDate, SEASON_MONTHS, RAIN_MONTHS, MONTH_NAMES, MONTH_SHORT, MSTART, monthEndIdx, idxToMonthDay, SIGNIFICANT_MM, seasonOf } from './model.js?v=31';
+import { buildModel, summary, facts, trend, seasonCategory, normalSeries, dailyStats, BUCKETS, idxOfDate, SEASON_MONTHS, RAIN_MONTHS, MONTH_NAMES, MONTH_SHORT, MSTART, monthEndIdx, idxToMonthDay, SIGNIFICANT_MM, seasonOf } from './model.js?v=32';
 
 const $ = (id) => document.getElementById(id);
 const state = { M: null, me: { role: null }, charts: {}, tab: 'home', compareYear: null, showLast: null, showNormal: false, rendered: new Set() };
@@ -221,7 +221,8 @@ function renderKpis() {
     </div>`;
   renderGauge(S, verdict, vcls);
   const lr = M.lastReading;
-  $('updated').textContent = state.offline ? 'אין חיבור: מוצגים הנתונים מהביקור הקודם' : M.api.lastUpdateAt ? `עודכן לאחרונה: ${updFmt.format(new Date(M.api.lastUpdateAt.replace(' ', 'T') + 'Z'))}` : lr ? `המדידה האחרונה: ${wdFmt.format(new Date(lr + 'T12:00:00Z'))}, ${fDate(lr, false)}` : '';
+  // שורת "עודכן לאחרונה" הוסרה; השורה מוצגת רק כשאין חיבור
+  $('updated').textContent = state.offline ? 'אין חיבור: מוצגים הנתונים מהביקור הקודם' : '';
   $('updated').classList.toggle('off', !!state.offline);
 }
 
@@ -267,7 +268,7 @@ function renderRecent() {
 
 function renderFooter() {
   const M = state.M;
-  $('foot').innerHTML = `מד הגשם של קיבוץ ${esc(M.api.station.name)}. התמונות מארכיון הקיבוץ; שם הצלם מופיע ליד כל תמונה כשהוא ידוע.`;
+  $('foot').innerHTML = 'התמונות מארכיון הקיבוץ; שם הצלם מופיע ליד כל תמונה כשהוא ידוע.';
   const ios = /iphone|ipad/i.test(navigator.userAgent), standalone = matchMedia('(display-mode: standalone)').matches;
   $('installHint').textContent = standalone ? '' : ios ? 'טיפ: בספארי לוחצים על כפתור השיתוף ואז "הוספה למסך הבית", וזה נראה כמו אפליקציה.' : 'טיפ: בתפריט הדפדפן בוחרים "הוספה למסך הבית", וזה נראה כמו אפליקציה.';
 }
@@ -495,7 +496,7 @@ function hexAlpha(hex, a) {
 function renderFacts() {
   const M = state.M, F = facts(M), c = M.current, D = dailyStats(M), S = summary(M);
   const cards = [];
-  const card = (ico, title, bottom, body, extra = '') => `<article class="card fact${extra}"><h3><span class="ico" aria-hidden="true">${ico}</span>${title}</h3>${bottom ? `<p class="bottom">${BL(bottom)}</p>` : ''}${body}</article>`;
+  const card = (ico, title, bottom, body, extra = '') => `<article class="card fact${extra}"><h3>${title}</h3>${bottom ? `<p class="bottom">${BL(bottom)}</p>` : ''}${body}</article>`;
 
   // 1. שיאים
   const wt = F.wettest[0], dr = F.driest[0], wm = F.wettestMonth, md = F.mostDays;

@@ -377,3 +377,4 @@ figcaption { font-size: .85rem; color: var(--ink-2); margin-top: 6px; line-heigh
 .g-mark.full span { top: -16px; }
 @media (prefers-reduced-motion: reduce) { .g-water, .g-mark { transition: none; } }
 .nw { white-space: nowrap; }
+.upd:empty { display: none; }
