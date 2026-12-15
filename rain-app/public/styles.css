@@ -218,9 +218,6 @@ dialog::backdrop { background: rgba(0,0,0,.45); }
 .linkbtn { border: 0; background: none; color: var(--accent); text-decoration: underline; font-size: .9rem; padding: 12px; min-height: 44px; cursor: pointer; }
 .brand .upd { font-size: .8rem; }
 .brand .upd.off { color: var(--bad); font-weight: 600; }
-.date-chips { display: flex; gap: 8px; flex-wrap: wrap; }
-.date-chips .chip[aria-pressed=true] { background: var(--accent-soft); border-color: var(--accent); border-style: solid; color: var(--ink); }
-.date-chips .chip[aria-pressed=false] { border-style: solid; }
 .data .cat { display: block; font-size: .75rem; color: var(--muted); white-space: nowrap; }
 .data .cat.c0 { color: var(--dry); } .data .cat.c4 { color: var(--wet); }
 tr.inc td { opacity: .6; }

@@ -812,7 +812,7 @@ function renderEditor() {
   dateIn.max = M.today;
   const byDate = new Map(M.api.daily.map(([d, mm, n, a]) => [d, { mm, note: n, accum: a || 1 }]));
   state.byDate = byDate;
-  if (!dateIn.value) { dateIn.value = M.today; fillEntry(M.today); }
+  if (!dateIn.value) { const y = ago(1); dateIn.value = y; fillEntry(y); }
   const list = M.api.daily.filter(([d]) => seasonOf(d) >= M.cur - 1).slice().reverse();
   if (!list.length) { $('editList').innerHTML = '<p class="hint">אין עדיין הזנות.</p>'; }
   else {
@@ -840,7 +840,6 @@ function fillEntry(date) {
   $('entrySave').textContent = e ? 'עדכון' : 'שמירה';
   $('entryMsg').textContent = e ? `כבר הוזנו ליום זה ${fmt(e.mm)} ${mmU}. אפשר לתקן ולשמור.` : '';
   $('entryMsg').className = 'span2 msg';
-  for (const b of document.querySelectorAll('.date-chips .chip')) b.setAttribute('aria-pressed', String(ago(Number(b.dataset.ago)) === date));
 }
 function setMsg(text, cls = '') { $('entryMsg').innerHTML = text; $('entryMsg').className = `span2 msg ${cls}`; }
 /** בדיקות סבירות לפני שמירה — מחזיר false אם המודד ביטל */
@@ -959,7 +958,6 @@ function wire() {
   $('entryDate').addEventListener('change', (e) => fillEntry(e.target.value));
   $('entryDelete').addEventListener('click', deleteEntry);
   $('entryNoRain').addEventListener('click', noRain);
-  for (const b of document.querySelectorAll('.date-chips .chip')) b.addEventListener('click', () => { const d = ago(Number(b.dataset.ago)); $('entryDate').value = d; fillEntry(d); if (!state.byDate.get(d)) $('entryMm').focus(); });
   $('editList').addEventListener('click', (e) => {
     const row = e.target.closest('.edit-row'); if (!row) return;
     $('entryDate').value = row.dataset.date; fillEntry(row.dataset.date);
