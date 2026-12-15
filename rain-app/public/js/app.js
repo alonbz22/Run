@@ -1,5 +1,5 @@
 // גשם במגן — ממשק המשתמש
-import { quantile, buildModel, summary, facts, trend, seasonCategory, normalSeries, dailyStats, BUCKETS, idxOfDate, SEASON_MONTHS, RAIN_MONTHS, MONTH_NAMES, MONTH_SHORT, MSTART, monthEndIdx, idxToMonthDay, SIGNIFICANT_MM, seasonOf } from './model.js?v=45';
+import { quantile, buildModel, summary, facts, trend, seasonCategory, normalSeries, dailyStats, BUCKETS, idxOfDate, SEASON_MONTHS, RAIN_MONTHS, MONTH_NAMES, MONTH_SHORT, MSTART, monthEndIdx, idxToMonthDay, SIGNIFICANT_MM, seasonOf } from './model.js?v=46';
 
 const $ = (id) => document.getElementById(id);
 const state = { M: null, me: { role: null }, charts: {}, tab: 'home', compareYear: null, showLast: null, showNormal: false, rendered: new Set() };
@@ -806,6 +806,35 @@ async function exportXlsx() {
 
 // ---------------------------------------------------------------- editor
 const ago = (n) => { const d = new Date(state.M.today + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - n); return d.toISOString().slice(0, 10); };
+const shiftDay = (d, n) => { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+/** ימים מאז שהמודד התחיל להזין באפליקציה (עד 45 יום אחורה) שאין להם מדידה ולא סומנו "לא ירד גשם" */
+function missingDays(M) {
+  const from = M.api.trackFrom;
+  if (!from) return [];
+  const covered = new Set(M.api.checked || []);
+  for (const [d, , , a] of M.api.daily) for (let i = 0; i < (a || 1); i++) covered.add(shiftDay(d, -i));
+  const stop = from > ago(45) ? from : ago(45);
+  const out = [];
+  for (let d = ago(1); d >= stop; d = shiftDay(d, -1)) if (!covered.has(d)) out.push(d);
+  return out;
+}
+function renderMissing() {
+  const miss = missingDays(state.M);
+  $('missCard').hidden = !miss.length;
+  $('missAll').hidden = miss.length < 2;
+  $('missList').innerHTML = miss.map((d) => `<div class="miss-row"><button type="button" class="miss-pick" data-date="${d}">${wdFmt.format(new Date(d + 'T12:00:00Z'))}, ${fDate(d, false)}</button><button type="button" class="btn small miss-no" data-date="${d}">לא ירד</button></div>`).join('');
+}
+async function markNoRain(dates) {
+  for (const b of document.querySelectorAll('#missCard button')) b.disabled = true;
+  try {
+    for (const d of dates) await api(`/api/checked/${d}`, { method: 'POST', body: '{}' });
+    const raw = await api('/api/data');
+    state.M = buildModel(raw);
+    renderAll();
+    setMsg(dates.length > 1 ? `נרשם ✓ לא ירד גשם ב-${dates.length} ימים.` : `נרשם ✓ ${fDate(dates[0], false)}: לא ירד גשם.`, 'ok');
+  } catch (e) { handleEditError(e); }
+  finally { for (const b of document.querySelectorAll('#missCard button')) b.disabled = false; }
+}
 function renderEditor() {
   const M = state.M;
   const dateIn = $('entryDate');
@@ -828,6 +857,7 @@ function renderEditor() {
     }
     $('editList').innerHTML = html;
   }
+  renderMissing();
   if (!byDate.get(dateIn.value)) setTimeout(() => $('entryMm').focus(), 50);
 }
 function fillEntry(date) {
@@ -956,6 +986,12 @@ function wire() {
 
   $('entryForm').addEventListener('submit', saveEntry);
   $('entryDate').addEventListener('change', (e) => fillEntry(e.target.value));
+  $('missList').addEventListener('click', (e) => {
+    const no = e.target.closest('.miss-no'), pick = e.target.closest('.miss-pick');
+    if (no) markNoRain([no.dataset.date]);
+    else if (pick) { $('entryDate').value = pick.dataset.date; fillEntry(pick.dataset.date); $('entryForm').scrollIntoView({ behavior: 'smooth', block: 'center' }); $('entryMm').focus({ preventScroll: true }); }
+  });
+  $('missAll').addEventListener('click', () => { const miss = missingDays(state.M); if (miss.length && confirm(`לסמן שלא ירד גשם ב-${miss.length} ימים?`)) markNoRain(miss); });
   $('entryDelete').addEventListener('click', deleteEntry);
   $('entryNoRain').addEventListener('click', noRain);
   $('editList').addEventListener('click', (e) => {

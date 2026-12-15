@@ -1,7 +1,7 @@
 // Service worker: האפליקציה נפתחת מהר גם בקליטה חלשה.
 // נתוני הגשם (/api/data) נשמרים כגיבוי בלבד: תמיד מנסים קודם את הרשת, ובלי קליטה מוצג העותק האחרון.
-const CACHE = 'rain-magen-v45';
-const SHELL = ['/', '/styles.css?v=45', '/js/app.js?v=45', '/js/model.js?v=45', '/vendor/chart.umd.min.js', '/icons/icon.svg', '/manifest.webmanifest'];
+const CACHE = 'rain-magen-v46';
+const SHELL = ['/', '/styles.css?v=46', '/js/app.js?v=46', '/js/model.js?v=46', '/vendor/chart.umd.min.js', '/icons/icon.svg', '/manifest.webmanifest'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', (e) => {

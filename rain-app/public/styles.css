@@ -502,3 +502,8 @@ main > section > * + *, .grid2 { margin-top: 0; }
 @media (min-width: 760px) { .st-chart { --st-lab: 22px; } .st-y { writing-mode: horizontal-tb; transform: none; line-height: 22px; padding: 0; } }
 @media (min-width: 760px) { .kpi.hero { grid-row: span 3; } .kpi.month { grid-column: span 2; } }
 .bottom:empty { display: none; }
+
+/* ימים שלא דווחו (מסך המודד) */
+.miss-list { display: grid; gap: 6px; margin-bottom: 10px; }
+.miss-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2, var(--bg)); }
+.miss-pick { background: none; border: 0; padding: 8px 0; cursor: pointer; font-weight: 600; text-align: start; color: var(--ink); text-decoration: underline dotted; text-underline-offset: 4px; }
