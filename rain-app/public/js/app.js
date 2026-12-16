@@ -216,11 +216,17 @@ function renderKpis() {
   const lyD = ly ? ly.now - ly.toDate : 0;
   $('kpis').innerHTML = `
     <div class="kpi hero gauge" id="gauge"></div>
-    ${ly ? `<div class="kpi wide-m ly">
-      <span class="k-label">לעומת השנה שעברה באותו תאריך</span>
-      <span class="k-value">${Math.abs(lyD) < SMALL ? `<span class="delta">כמעט זהה</span><small>(${lyD > 0 ? '+' : lyD < 0 ? '−' : ''}${fmt(Math.abs(lyD))} ${mmU})</small>` : `<span class="delta ${lyD >= 0 ? 'up' : 'down'}">${fmt(Math.abs(lyD))}</span><small>${mmU} ${lyD > 0 ? 'יותר' : 'פחות'}</small>`}</span>
-      <span class="k-sub">בשנה שעברה עד היום: ${ly.estimated ? 'בערך ' : ''}${fmt(ly.toDate)} ${mmU}. בכל העונה שעברה: ${fmt(ly.total)} ${mmU}.</span>
-    </div>` : ''}
+    <div class="kpi">
+      <span class="k-label">הגשם האחרון</span>
+      ${S.last
+        ? `<span class="k-value">${fmt(S.last.mm)}<small>${mmU}</small></span><span class="k-sub">${S.last.accum > 1 ? `מצטבר של ${S.last.accum} ימים, נמדד ` : ''}${fDate(S.last.date, false)} (${relDays(S.daysSinceLast)})</span>`
+        : `<span class="k-value">—</span><span class="k-sub">עוד לא ירד גשם בעונה הנוכחית</span>`}
+    </div>
+    <div class="kpi">
+      <span class="k-label">ימי גשם בעונה הנוכחית</span>
+      <span class="k-value">${fmt0(S.rainDays)}<small>${S.rainDays === 1 ? 'יום' : 'ימים'}</small></span>
+      <span class="k-sub">בממוצע עד היום: ${Math.round(S.avgDaysToDate) === 1 ? 'יום אחד' : `${fmt0(S.avgDaysToDate)} ימים`}</span>
+    </div>
     ${(() => {
       const t = M.todayIdx, m = idxToMonthDay(t).m, c = M.current;
       const avgMtd = M.avgCum[t] - (MSTART[m] > 0 ? M.avgCum[MSTART[m] - 1] : 0);
@@ -231,17 +237,11 @@ function renderKpis() {
       <span class="k-sub">ממוצע לאורך השנים עד ${fDate(M.today, false)}: ${fmt(avgMtd)} ${mmU}.<br>בכל חודש ${MONTH_NAMES[m]}: ${fmt(M.avgMonth[m])} ${mmU}.</span>
     </div>`;
     })()}
-    <div class="kpi">
-      <span class="k-label">ימי גשם בעונה הנוכחית</span>
-      <span class="k-value">${fmt0(S.rainDays)}<small>${S.rainDays === 1 ? 'יום' : 'ימים'}</small></span>
-      <span class="k-sub">בממוצע עד היום: ${Math.round(S.avgDaysToDate) === 1 ? 'יום אחד' : `${fmt0(S.avgDaysToDate)} ימים`}</span>
-    </div>
-    <div class="kpi">
-      <span class="k-label">הגשם האחרון</span>
-      ${S.last
-        ? `<span class="k-value">${fmt(S.last.mm)}<small>${mmU}</small></span><span class="k-sub">${S.last.accum > 1 ? `מצטבר של ${S.last.accum} ימים, נמדד ` : ''}${fDate(S.last.date, false)} (${relDays(S.daysSinceLast)})</span>`
-        : `<span class="k-value">—</span><span class="k-sub">עוד לא ירד גשם בעונה הנוכחית</span>`}
-    </div>`;
+    ${ly ? `<div class="kpi wide-m ly">
+      <span class="k-label">לעומת השנה שעברה באותו תאריך</span>
+      <span class="k-value">${Math.abs(lyD) < SMALL ? `<span class="delta">כמעט זהה</span><small>(${lyD > 0 ? '+' : lyD < 0 ? '−' : ''}${fmt(Math.abs(lyD))} ${mmU})</small>` : `<span class="delta ${lyD >= 0 ? 'up' : 'down'}">${fmt(Math.abs(lyD))}</span><small>${mmU} ${lyD > 0 ? 'יותר' : 'פחות'}</small>`}</span>
+      <span class="k-sub">בשנה שעברה עד היום: ${ly.estimated ? 'בערך ' : ''}${fmt(ly.toDate)} ${mmU}. בכל העונה שעברה: ${fmt(ly.total)} ${mmU}.</span>
+    </div>` : ''}`;
   renderGauge(S, verdict, vcls);
   const lr = M.lastReading;
   // שורת "עודכן לאחרונה" הוסרה; השורה מוצגת רק כשאין חיבור
