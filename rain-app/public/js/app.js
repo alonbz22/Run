@@ -1,5 +1,5 @@
 // גשם במגן — ממשק המשתמש
-import { quantile, buildModel, summary, facts, trend, seasonCategory, normalSeries, dailyStats, BUCKETS, idxOfDate, SEASON_MONTHS, RAIN_MONTHS, MONTH_NAMES, MONTH_SHORT, MSTART, monthEndIdx, idxToMonthDay, SIGNIFICANT_MM, seasonOf } from './model.js?v=50';
+import { quantile, buildModel, summary, facts, trend, seasonCategory, normalSeries, dailyStats, BUCKETS, idxOfDate, SEASON_MONTHS, RAIN_MONTHS, MONTH_NAMES, MONTH_SHORT, MSTART, monthEndIdx, idxToMonthDay, SIGNIFICANT_MM, seasonOf } from './model.js?v=51';
 
 const $ = (id) => document.getElementById(id);
 const state = { M: null, me: { role: null }, charts: {}, tab: 'home', compareYear: null, showLast: null, showNormal: false, rendered: new Set() };
@@ -642,7 +642,7 @@ function renderFacts() {
         <div class="st-avg" style="bottom:calc(var(--st-lab) + var(--st-h) * ${(M.avgTotal / top).toFixed(4)})"></div>
         ${col(c, true)}${sims.map((x) => col(x, false)).join('')}</div>
       <div class="st-leg"><span><i class="now"></i>עד ${today}</span><span><i class="full"></i>כל העונה</span><span><i class="avg"></i>ממוצע עונה שלמה (${fmt0(M.avgTotal)})</span></div>` : '';
-    cards.push(card('chart', 'מה קרה בשנים שהתחילו כמו העונה הנוכחית', S.similar ? `${S.similarAbove === S.similar ? `בעבר, ${S.similar === 1 ? 'העונה היחידה' : `כל ${S.similar} העונות`} שהתחילו גשומות כמו העונה הנוכחית ${S.similar === 1 ? 'הסתיימה' : 'הסתיימו'} מעל הממוצע` : S.similarAbove === 0 ? `בעבר, אף אחת מ-${S.similar} העונות שהתחילו כמו העונה הנוכחית לא הסתיימה מעל הממוצע` : `בעבר, ${pctAbove >= 70 ? 'רוב' : pctAbove >= 40 ? 'חלק' : 'מיעוט'} העונות שהתחילו כמו העונה הנוכחית (${S.similarAbove} מתוך ${S.similar}) הסתיימו מעל הממוצע`}. זה סימן, לא הבטחה.` : '', `${chart}
+    cards.push(card('chart', 'מה קרה בשנים שהתחילו כמו העונה הנוכחית', S.similar ? `${S.similarAbove === S.similar ? `בעבר, ${S.similar === 1 ? 'העונה היחידה' : `כל ${S.similar} העונות`} שהתחילו גשומות כמו העונה הנוכחית ${S.similar === 1 ? 'הסתיימה' : 'הסתיימו'} מעל הממוצע` : S.similarAbove === 0 ? `בעבר, אף אחת מ-${S.similar} העונות שהתחילו כמו העונה הנוכחית לא הסתיימה מעל הממוצע` : `בעבר, ${pctAbove >= 70 ? 'רוב' : pctAbove >= 40 ? 'חלק' : 'מיעוט'} העונות שהתחילו כמו העונה הנוכחית (${S.similarAbove} מתוך ${S.similar}) הסתיימו מעל הממוצע`}.` : '', `${chart}
       ${runTxt}`));
   }
 
