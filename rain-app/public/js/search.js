@@ -1,6 +1,6 @@
 // חיפוש בנתונים: מקלידים תאריך, חודש, עונה או מילת מפתח, ומקבלים תשובה שמחושבת ישר מהנתונים.
 // אין כאן בינה מלאכותית: כל תשובה היא חישוב פשוט, ולכן היא תמיד מדויקת.
-import { MONTH_NAMES, SEASON_MONTHS, seasonOf, idxOfDate, addDays } from './model.js?v=53';
+import { MONTH_NAMES, seasonOf, addDays } from './model.js?v=53';
 
 const nf1 = new Intl.NumberFormat('he-IL', { maximumFractionDigits: 1 });
 const fmt = (n) => nf1.format(Math.round(n * 10) / 10);
@@ -12,12 +12,6 @@ const fDay = (iso) => `${wdFmt.format(new Date(iso + 'T12:00:00Z'))}, ${fDate(is
 const yrs = (s) => `<bdi>${s.years}</bdi>`;
 const sName = (s) => (s.label && s.label !== String(s.y) ? `${s.label} (${yrs(s)})` : `עונת ${yrs(s)}`);
 const monthYear = (s, m) => (m >= 9 ? s.y : s.y + 1);
-const pct = (a, b) => (b ? Math.round((100 * a) / b) : 0);
-const vsAvg = (v, avg) => {
-  const p = pct(v, avg);
-  if (Math.abs(p - 100) < 5) return 'כמעט בדיוק כמו הממוצע';
-  return p > 100 ? `${p - 100}% יותר מהממוצע` : `${100 - p}% פחות מהממוצע`;
-};
 
 const MONTHS = [
   [1, ['ינואר', 'ינו']], [2, ['פברואר', 'פבר']], [3, ['מרץ', 'מרס']], [4, ['אפריל', 'אפר']], [5, ['מאי']], [6, ['יוני']],
@@ -41,12 +35,12 @@ function dayAnswer(M, date) {
   const m = Number(date.slice(5, 7));
   if (!s.daily) {
     return card(fDate(date), `<p>מדידה לכל יום יש רק מעונת <bdi>2013-14</bdi>. לפני כן נשמר רק סיכום חודשי.</p>
-      <p>בכל ${MONTH_NAMES[m]} ${monthYear(s, m)} ירדו ${mm(s.mm[m])} ב-${s.days[m]} ימי גשם.</p>`);
+      <p>בכל ${MONTH_NAMES[m]} ${monthYear(s, m)} ירדו ${mm(s.mm[m])}.</p>`);
   }
   const e = s.daily.find((d) => d.date === date);
   let main;
   if (e) {
-    main = `<p class="sr-big">${mm(e.mm)}</p><p>${e.accum > 1 ? `מדידה מצטברת של ${e.accum} ימים, שנמדדה בבוקר שלמחרת.` : 'הגשם שירד מ-8 בבוקר ועד 8 בבוקר שלמחרת.'}</p>`;
+    main = `<p class="sr-big">${mm(e.mm)}</p>${e.accum > 1 ? `<p>מדידה מצטברת של ${e.accum} ימים.</p>` : ''}`;
     if (e.note) main += `<p class="sr-note">${e.note.replace(/[<>&]/g, '')}</p>`;
   } else {
     const cover = s.daily.find((d) => d.accum > 1 && d.date > date && addDays(d.date, -(d.accum - 1)) <= date);
@@ -54,72 +48,40 @@ function dayAnswer(M, date) {
     else if (M.lastReading && date > M.lastReading) main = '<p>עוד לא נרשמה מדידה לתאריך הזה.</p>';
     else main = '<p class="sr-big">לא ירד גשם</p>';
   }
-  const toDate = s.daily.filter((d) => d.date <= date).reduce((a, d) => a + d.mm, 0);
-  const mTot = s.daily.filter((d) => d.date.slice(0, 7) === date.slice(0, 7) && d.date <= date).reduce((a, d) => a + d.mm, 0);
-  return card(fDay(date), `${main}
-    <ul class="sr-list"><li>מתחילת ${MONTH_NAMES[m]} ועד התאריך הזה: ${mm(mTot)}</li>
-    <li>מתחילת העונה ועד התאריך הזה: ${mm(toDate)} (בממוצע עד התאריך הזה: ${fmt(M.avgCum[idxOfDate(date)])} מ"מ)</li></ul>`);
+  return card(fDay(date), main);
 }
 
 function monthYearAnswer(M, m, year) {
   const y = m >= 9 ? year : year - 1, s = M.byYear.get(y);
   const title = `${MONTH_NAMES[m]} ${year}`;
   if (!s || (s.isCurrent && iso(year, m, 1) > M.today)) return card(title, '<p>אין נתונים לחודש הזה.</p>');
-  const sorted = M.complete.slice().sort((a, b) => b.mm[m] - a.mm[m]);
-  const rank = sorted.findIndex((x) => x.y === y) + 1;
-  let body = `<p class="sr-big">${mm(s.mm[m])}</p><p>${s.days[m]} ימי גשם${s.isCurrent && year === Number(M.today.slice(0, 4)) && m === Number(M.today.slice(5, 7)) ? ' (החודש עוד לא נגמר)' : ''}.</p>
-    <ul class="sr-list"><li>הממוצע ל${MONTH_NAMES[m]}: ${fmt(M.avgMonth[m])} מ"מ. כלומר ${vsAvg(s.mm[m], M.avgMonth[m])}.</li>`;
-  if (rank) body += `<li>${rank === 1 ? `ה${MONTH_NAMES[m]} הגשום ביותר מאז שמודדים` : `ה${MONTH_NAMES[m]} ה-${rank} הגשום ביותר מתוך ${sorted.length}`}.</li>`;
-  if (s.daily) {
-    const top = s.daily.filter((d) => d.date.slice(5, 7) === String(m).padStart(2, '0') && d.accum === 1).sort((a, b) => b.mm - a.mm)[0];
-    if (top) body += `<li>היום הגשום ביותר בחודש: ${fDate(top.date)}, ${mm(top.mm)}.</li>`;
-  }
-  return card(title, body + '</ul>');
+  const open = s.isCurrent && year === Number(M.today.slice(0, 4)) && m === Number(M.today.slice(5, 7));
+  return card(title, `<p class="sr-big">${mm(s.mm[m])}</p><p>${s.days[m]} ימי גשם${open ? ' עד עכשיו' : ''}.</p>`);
 }
 
 function monthAnswer(M, m) {
-  const sorted = M.complete.slice().sort((a, b) => b.mm[m] - a.mm[m]);
-  const wet = sorted[0], dry = sorted.at(-1), cur = M.current;
-  const curLine = SEASON_MONTHS.indexOf(m) <= SEASON_MONTHS.indexOf(Number(M.today.slice(5, 7)))
-    ? `<li>בעונה הנוכחית: ${mm(cur.mm[m])}.</li>` : '';
-  return card(`${MONTH_NAMES[m]} לאורך השנים`, `<p>בממוצע יורדים ב${MONTH_NAMES[m]} ${mm(M.avgMonth[m])}, ב-${fmt(M.avgDays[m])} ימי גשם.</p>
-    <ul class="sr-list"><li>ה${MONTH_NAMES[m]} הגשום ביותר: ${MONTH_NAMES[m]} ${monthYear(wet, m)}, ${mm(wet.mm[m])}.</li>
-    <li>ה${MONTH_NAMES[m]} השחון ביותר: ${MONTH_NAMES[m]} ${monthYear(dry, m)}, ${mm(dry.mm[m])}.</li>${curLine}</ul>
+  return card(MONTH_NAMES[m], `<p>בממוצע יורדים ב${MONTH_NAMES[m]} ${mm(M.avgMonth[m])}.</p>
     <p class="sr-hint">רוצים שנה מסוימת? כתבו למשל "${MONTH_NAMES[m]} 2020".</p>`);
 }
 
 function seasonAnswer(M, y) {
   const s = M.byYear.get(y);
   if (!s) return card(`עונת <bdi>${y}-${String((y + 1) % 100).padStart(2, '0')}</bdi>`, '<p>אין נתונים לעונה הזו. העונה הראשונה שנמדדה היא <bdi>1950-51</bdi>.</p>');
-  const n = M.complete.length;
-  const rank = M.complete.slice().sort((a, b) => b.total - a.total).findIndex((x) => x.y === y) + 1;
-  const topM = SEASON_MONTHS.slice().sort((a, b) => s.mm[b] - s.mm[a])[0];
-  let body = `<p class="sr-big">${mm(s.total)}</p><p>${s.rainDays} ימי גשם${s.isCurrent ? ' עד עכשיו (העונה עוד לא נגמרה)' : ''}.</p><ul class="sr-list">`;
-  if (s.isCurrent) body += `<li>הממוצע עד התאריך הזה: ${fmt(M.avgCum[M.todayIdx])} מ"מ. הממוצע לעונה שלמה: ${fmt(M.avgTotal)} מ"מ.</li>`;
-  else body += `<li>הממוצע לעונה: ${fmt(M.avgTotal)} מ"מ. כלומר ${vsAvg(s.total, M.avgTotal)}.</li>`;
-  if (s.incomplete) body += '<li>בעונה הזו חסרים נתונים של חלק מחודשי החורף, ולכן היא לא נכללת בממוצע.</li>';
-  else if (rank) body += `<li>${rank === 1 ? 'העונה הגשומה ביותר מאז שמודדים' : rank === n ? 'העונה השחונה ביותר מאז שמודדים' : `העונה ה-${rank} הגשומה ביותר מתוך ${n}`}.</li>`;
-  body += `<li>החודש הגשום ביותר בעונה: ${MONTH_NAMES[topM]}, ${mm(s.mm[topM])}.</li>`;
-  if (s.maxDate) body += `<li>היום הגשום ביותר בעונה: ${fDate(s.maxDate)}, ${mm(s.maxMm)}.</li>`;
-  return card(sName(s), body + '</ul>');
+  return card(sName(s), `<p class="sr-big">${mm(s.total)}</p><p>${s.rainDays} ימי גשם${s.isCurrent ? ' עד עכשיו' : ''}.</p>`);
 }
 
 function recordsAnswer(M, wet) {
   const sorted = M.complete.slice().sort((a, b) => (wet ? b.total - a.total : a.total - b.total)).slice(0, 3);
-  return card(wet ? 'העונות הגשומות ביותר' : 'העונות השחונות ביותר', `<ol class="sr-list">${sorted.map((s) => `<li>${sName(s)}: ${mm(s.total)}</li>`).join('')}</ol>
-    <p>הממוצע לעונה: ${fmt(M.avgTotal)} מ"מ.</p>`);
+  return card(wet ? 'העונות הגשומות ביותר' : 'העונות השחונות ביותר', `<ol class="sr-list">${sorted.map((s) => `<li>${sName(s)}: ${mm(s.total)}</li>`).join('')}</ol>`);
 }
 
 function wettestDayAnswer(M) {
   const days = M.seasons.flatMap((s) => s.daily || []).filter((d) => d.accum === 1).sort((a, b) => b.mm - a.mm).slice(0, 3);
-  return card('הימים הגשומים ביותר', `<ol class="sr-list">${days.map((d) => `<li>${fDate(d.date)}: ${mm(d.mm)}</li>`).join('')}</ol>
-    <p class="sr-hint">מדידה לכל יום יש מעונת <bdi>2013-14</bdi>.</p>`);
+  return card('הימים הגשומים ביותר', `<ol class="sr-list">${days.map((d) => `<li>${fDate(d.date)}: ${mm(d.mm)}</li>`).join('')}</ol>`);
 }
 
 function averageAnswer(M) {
-  const n = M.complete.length;
-  return card('הממוצע', `<p>בממוצע יורדים במגן ${mm(M.avgTotal)} בעונה, ב-${fmt(M.avgRainDays)} ימי גשם.</p>
-    <p class="sr-hint">מחושב מכל ${n} העונות שהסתיימו, מעונת ${yrs(M.complete[0])} ועד ${yrs(M.complete.at(-1))}.</p>`);
+  return card('הממוצע', `<p>בממוצע יורדים במגן ${mm(M.avgTotal)} בעונה.</p>`);
 }
 
 // ------------------------------------------------------------------ parser
