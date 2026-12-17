@@ -1028,7 +1028,15 @@ function wire() {
   // חיפוש בנתונים
   const sDlg = $('searchDialog'), sIn = $('searchInput');
   $('searchChips').innerHTML = SUGGESTIONS.map((t) => `<button type="button" class="sd-chip">${esc(t)}</button>`).join('');
-  const runSearch = (q) => { if (state.M) $('searchResult').innerHTML = answer(state.M, q); };
+  const runSearch = (q) => {
+    const out = $('searchResult');
+    let html;
+    if (!state.M) html = '<section class="sr-card"><p class="sr-warn">הנתונים עוד נטענים. נסו שוב בעוד רגע.</p></section>';
+    else { try { html = answer(state.M, q); } catch { html = '<section class="sr-card"><h3>משהו השתבש</h3><p class="sr-warn">לא הצלחתי לענות על החיפוש הזה. נסו לכתוב אותו אחרת, למשל 5.1.2020 או ינואר 2020.</p></section>'; } }
+    out.innerHTML = html;
+    out.classList.remove('sr-new'); void out.offsetWidth; out.classList.add('sr-new');
+    out.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  };
   $('searchBtn').addEventListener('click', () => { sDlg.showModal(); if (!matchMedia('(pointer: coarse)').matches) sIn.focus(); });
   $('searchClose').addEventListener('click', () => sDlg.close());
   sDlg.addEventListener('click', (e) => { if (e.target === sDlg) sDlg.close(); });
