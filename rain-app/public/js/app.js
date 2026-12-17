@@ -287,8 +287,8 @@ function renderGauge(S, verdict, vcls) {
     </div>
     <details class="radar"><summary class="radar-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12l6-6"/></svg>מכ"ם גשם עכשיו<span class="radar-caret" aria-hidden="true">▾</span></summary>
       <div class="radar-menu">
-        <a href="https://www.weather2day.co.il/%D7%9E%D7%9B%D7%9D-%D7%92%D7%A9%D7%9D" target="_blank" rel="noopener">מכ"ם Weather2day<span aria-hidden="true">↗</span></a>
-        <a href="https://www.weather1.live/radar/" target="_blank" rel="noopener">מכ"ם Weather1<span aria-hidden="true">↗</span></a>
+        <a href="https://www.weather2day.co.il/%D7%9E%D7%9B%D7%9D-%D7%92%D7%A9%D7%9D" target="_blank" rel="noopener">מכ"ם השירות המטאורולוגי<span aria-hidden="true">↗</span></a>
+        <a href="https://www.weather1.live/radar/" target="_blank" rel="noopener">מכ"ם על מפת גוגל<span aria-hidden="true">↗</span></a>
       </div></details>`;
 }
 
