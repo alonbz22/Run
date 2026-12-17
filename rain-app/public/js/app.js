@@ -1039,9 +1039,12 @@ function wire() {
   };
   $('searchBtn').addEventListener('click', () => { sDlg.showModal(); if (!matchMedia('(pointer: coarse)').matches) sIn.focus(); });
   $('searchClose').addEventListener('click', () => sDlg.close());
+  const syncClear = () => { $('searchClear').hidden = !sIn.value; };
+  sIn.addEventListener('input', syncClear);
+  $('searchClear').addEventListener('click', () => { sIn.value = ''; $('searchResult').innerHTML = ''; syncClear(); sIn.focus(); });
   sDlg.addEventListener('click', (e) => { if (e.target === sDlg) sDlg.close(); });
   $('searchForm').addEventListener('submit', (e) => { e.preventDefault(); runSearch(sIn.value); sIn.blur(); });
-  $('searchChips').addEventListener('click', (e) => { const b = e.target.closest('.sd-chip'); if (!b) return; sIn.value = b.textContent; runSearch(b.textContent); });
+  $('searchChips').addEventListener('click', (e) => { const b = e.target.closest('.sd-chip'); if (!b) return; sIn.value = b.textContent; syncClear(); runSearch(b.textContent); });
 
   // מצב כהה/בהיר — לצבוע מחדש את הגרפים
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => state.M && renderAll());

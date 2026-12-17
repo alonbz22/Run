@@ -568,3 +568,9 @@ main > section > * + *, .grid2 { margin-top: 0; }
 .sr-new { animation: srIn .35s ease; }
 @keyframes srIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .sr-new { animation: none; } }
+/* כפתור קטן למחיקת הטקסט בתוך שדה החיפוש (במקום הכפתור המובנה, שלא מופיע באייפון) */
+.sd-form input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; display: none; }
+.sd-clear { flex: none; width: 28px; height: 28px; margin-inline-end: -4px; border-radius: 99px; border: 0; background: #c9d1dc; color: #fff; font-size: .8rem; line-height: 1; cursor: pointer; display: grid; place-items: center; }
+.sd-clear[hidden] { display: none; }
+.sd-clear:hover { background: #9aa5b4; }
+.sd-form { min-width: 0; }
