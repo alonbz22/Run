@@ -521,3 +521,12 @@ main > section > * + *, .grid2 { margin-top: 0; }
 
 /* שנות עונה (למשל 1951-52) לא נשברות באמצע השורה */
 #aboutText bdi { white-space: nowrap; }
+/* כפתור מכ"ם: לחיצה פותחת בחירה בין שני מכ"מים */
+.radar { align-self: flex-start; }
+.radar > summary { list-style: none; cursor: pointer; }
+.radar > summary::-webkit-details-marker { display: none; }
+.radar-caret { transition: transform .2s; }
+.radar[open] .radar-caret { transform: rotate(180deg); }
+.radar-menu { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.radar-menu a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 8px 16px; border-radius: 99px; background: #fff; color: var(--accent); font-weight: 600; text-decoration: none; }
+.radar-menu a:hover { background: #e8f0fb; }
