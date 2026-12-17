@@ -1,4 +1,5 @@
 // גשם במגן — ממשק המשתמש
+import { answer, SUGGESTIONS } from './search.js?v=52';
 import { quantile, buildModel, summary, facts, trend, seasonCategory, normalSeries, dailyStats, BUCKETS, idxOfDate, SEASON_MONTHS, RAIN_MONTHS, MONTH_NAMES, MONTH_SHORT, MSTART, monthEndIdx, idxToMonthDay, SIGNIFICANT_MM, seasonOf } from './model.js?v=52';
 
 const $ = (id) => document.getElementById(id);
@@ -1023,6 +1024,16 @@ function wire() {
   });
   $('photoDialog').addEventListener('click', (e) => { if (e.target === $('photoDialog')) $('photoDialog').close(); });
   $('exportXlsx').addEventListener('click', exportXlsx);
+
+  // חיפוש בנתונים
+  const sDlg = $('searchDialog'), sIn = $('searchInput');
+  $('searchChips').innerHTML = SUGGESTIONS.map((t) => `<button type="button" class="sd-chip">${esc(t)}</button>`).join('');
+  const runSearch = (q) => { if (state.M) $('searchResult').innerHTML = answer(state.M, q); };
+  $('searchBtn').addEventListener('click', () => { sDlg.showModal(); if (!matchMedia('(pointer: coarse)').matches) sIn.focus(); });
+  $('searchClose').addEventListener('click', () => sDlg.close());
+  sDlg.addEventListener('click', (e) => { if (e.target === sDlg) sDlg.close(); });
+  $('searchForm').addEventListener('submit', (e) => { e.preventDefault(); runSearch(sIn.value); sIn.blur(); });
+  $('searchChips').addEventListener('click', (e) => { const b = e.target.closest('.sd-chip'); if (!b) return; sIn.value = b.textContent; runSearch(b.textContent); });
 
   // מצב כהה/בהיר — לצבוע מחדש את הגרפים
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => state.M && renderAll());

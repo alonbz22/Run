@@ -33,6 +33,7 @@
       <button class="btn ghost small" id="logoutBtn" type="button" hidden>התנתקות</button>
       <img class="kib-logo" src="/icons/logo-magen.png" alt="קיבוץ מגן" width="52" height="55">
     </div>
+    <button class="search-btn" id="searchBtn" type="button" aria-label="חיפוש בנתונים"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><span>חיפוש בנתונים</span></button>
   </header>
 
   <!-- מסך קוד כניסה לחברי הקיבוץ -->
@@ -187,6 +188,21 @@
     <form method="dialog"><button class="dlg-x" aria-label="סגירה">✕</button></form>
     <img id="photoBig" alt="">
     <p id="photoCap"></p>
+  </dialog>
+
+  <dialog id="searchDialog" class="search-dlg" aria-label="חיפוש בנתוני הגשם">
+    <div class="sd-head">
+      <form id="searchForm" class="sd-form" role="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+        <input id="searchInput" type="search" enterkeyhint="search" autocomplete="off" placeholder="תאריך, חודש או עונה">
+      </form>
+      <button class="sd-x" id="searchClose" type="button" aria-label="סגירה">✕</button>
+    </div>
+    <div class="sd-body">
+      <p class="sr-hint">אפשר לכתוב תאריך (<bdi>5.1.2020</bdi>), חודש (ינואר 2020) או עונה (<bdi>2019-20</bdi>), או לבחור שאלה מוכנה:</p>
+      <div class="sd-chips" id="searchChips"></div>
+      <div id="searchResult" aria-live="polite"></div>
+    </div>
   </dialog>
 
   <dialog id="loginDialog">
