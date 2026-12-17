@@ -1,6 +1,6 @@
 // חיפוש בנתונים: מקלידים תאריך, חודש, עונה או מילת מפתח, ומקבלים תשובה שמחושבת ישר מהנתונים.
 // אין כאן בינה מלאכותית: כל תשובה היא חישוב פשוט, ולכן היא תמיד מדויקת.
-import { MONTH_NAMES, seasonOf, addDays } from './model.js?v=53';
+import { MONTH_NAMES, seasonOf, addDays } from './model.js?v=54';
 
 const nf1 = new Intl.NumberFormat('he-IL', { maximumFractionDigits: 1 });
 const fmt = (n) => nf1.format(Math.round(n * 10) / 10);
