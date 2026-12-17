@@ -518,3 +518,6 @@ main > section > * + *, .grid2 { margin-top: 0; }
 .kpi .k-value, .kpi.hero .k-value, .big, .gap-big .n { letter-spacing: .01em; }
 .k-value small, .big small, .k-value .delta:not(.up):not(.down) { font-family: var(--font); }
 .brand h1 { font-family: var(--disp); font-weight: 600; font-size: 1.6rem; letter-spacing: .01em; line-height: 1.1; }
+
+/* שנות עונה (למשל 1951-52) לא נשברות באמצע השורה */
+#aboutText bdi { white-space: nowrap; }
