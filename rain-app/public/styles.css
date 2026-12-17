@@ -548,7 +548,7 @@ main > section > * + *, .grid2 { margin-top: 0; }
 .sd-form { flex: 1; display: flex; align-items: center; gap: 8px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 0 12px; color: var(--muted); }
 .sd-form:focus-within { border-color: var(--accent); }
 .sd-form input { flex: 1; min-width: 0; border: 0; background: none; font: inherit; font-size: 1.05rem; color: var(--ink); padding: 12px 0; outline: none; }
-.sd-x { width: 44px; height: 44px; border-radius: 99px; border: 0; background: var(--surface-2); color: var(--ink-2); font-size: 1.1rem; cursor: pointer; flex: none; }
+.sd-x { height: 44px; padding: 0 14px; border-radius: 12px; border: 0; background: none; color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; flex: none; }
 .sd-body { overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
 .sd-body > .sr-hint { margin: 0; }
 .sd-chips { display: flex; flex-wrap: wrap; gap: 8px; }
